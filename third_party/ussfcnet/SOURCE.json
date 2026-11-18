@@ -1,0 +1,28 @@
+{
+  "repository": "https://github.com/SUST-reynole/USSFC-Net",
+  "commit": "49ee4308ad6eb846390af231ae75140b0b93a9e1",
+  "paper_doi": "10.1109/TGRS.2023.3261273",
+  "files": [
+    {
+      "path": "networks/USSFCNet.py",
+      "upstream_sha256": "5f534997ace1c232d3094de10167fbbc411513df00f250d1a8d6812a9388a179",
+      "runtime_sha256": "67e3b83a0d70fe6f7413ead20f69ed46d2d4696b75ab6d7aa9b17c20e9c417de"
+    },
+    {
+      "path": "networks/modules/CMConv.py",
+      "upstream_sha256": "9c944285c1b2e4e55c0c2a0b29ef7fac1410f95df513d85779768e9cc26db4d2",
+      "runtime_sha256": "b361a4e5fcb5adadd0286e1172525380c30d6def25289bb5e65eb9d2f3ca5de0"
+    },
+    {
+      "path": "networks/modules/MSDConv_SSFC.py",
+      "upstream_sha256": "6413e19a70950477b814241e3b4332acfc8a063892f152e3e2026dce7f8206ac",
+      "runtime_sha256": "4cbd4e2d0333674263a0d757251e32bbd9666defcbf39956dfd931260ad4e027"
+    },
+    {
+      "path": "networks/modules/SSFC.py",
+      "upstream_sha256": "47056515ec9f713fdd25b4159597860559c0bbc65c2dde57034af61ed4247909",
+      "runtime_sha256": "47056515ec9f713fdd25b4159597860559c0bbc65c2dde57034af61ed4247909"
+    }
+  ],
+  "license_status": "No LICENSE file or explicit software license notice was present at this commit; no license has been invented or assigned."
+}

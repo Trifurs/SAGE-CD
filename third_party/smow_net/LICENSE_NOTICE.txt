@@ -1,0 +1,7 @@
+Upstream license statement, copied verbatim from README.md:
+
+The code is released for non-commercial and research purposes only. For commercial purposes, please contact the authors.
+
+Repository: https://github.com/ChundeLiao/SMOW-Net
+Commit: dac94bb52bebbd513bec018ce45265e28f7ee90f
+No standalone LICENSE file was supplied at this commit. No MIT or other license has been assigned here.

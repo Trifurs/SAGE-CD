@@ -1,0 +1,8 @@
+{
+  "extends": "../default.json",
+  "model": {
+    "name": "bit",
+    "in_channels": 13
+  },
+  "output_dir": "runs/comparison/bit/observed/seed42"
+}

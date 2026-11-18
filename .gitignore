@@ -1,0 +1,66 @@
+# Private workspace, checkpoints and unpublished paper drafts
+/local/
+/weights/
+/paper_design/
+
+# Machine-specific editor, agent and cloud settings
+/.vscode/
+/.idea/
+/.agents/
+/.codex/
+/.aws/
+.env
+.env.*
+!.env.example
+
+# Datasets stay outside source control; keep the public data instructions
+/data/*
+!/data/README.md
+
+# Generated experiments, predictions and logs
+/outputs/
+/results/
+/runs/
+/logs/
+/checkpoints/
+/artifacts/
+/reports/
+/predictions/
+/wandb/
+/tensorboard/
+*.log
+
+# Model/data binaries (publish selected assets separately when intended)
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.tif
+*.tiff
+*.h5
+*.hdf5
+*.npy
+*.npz
+
+# Python environments, packaging and caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+.venv*/
+venv/
+*.egg-info/
+/build/
+/dist/
+.coverage
+htmlcov/
+
+# Temporary and operating-system files
+*.tmp
+*.swp
+*~
+.DS_Store
+Thumbs.db

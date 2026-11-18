@@ -1,0 +1,8 @@
+{
+  "extends": "../default.json",
+  "model": {
+    "name": "snunet_cd",
+    "in_channels": 13
+  },
+  "output_dir": "runs/comparison/snunet_cd/observed/seed42"
+}

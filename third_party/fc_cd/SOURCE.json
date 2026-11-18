@@ -1,0 +1,21 @@
+{
+  "repository": "https://github.com/rcdaudt/fully_convolutional_change_detection",
+  "commit": "4dd83231f25319a7ebb16cbfa9912541ceabac9a",
+  "sha256": {
+    "unet.py": "e960e2b80f303f116653360ed98fa5f93c12d82a2c5ea725aab5b036fc33a851",
+    "siamunet_conc.py": "2d6a4e76609713775b5d8a5039cf85dcc8a36c941323b62f9750711d4c8121ec",
+    "siamunet_diff.py": "7fb2db177141865333d931ff24c00c35b9df60481ce2b978d3db674867f01e07",
+    "README.md": "d54ea45e78cb8ef71bd5ce1ed46ac0f5565eaa3b55fc6e72bbe082127147eaca"
+  },
+  "upstream_root_files": [
+    ".gitignore",
+    "README.md",
+    "fresunet.py",
+    "fully-convolutional-change-detection.ipynb",
+    "siamunet_conc.py",
+    "siamunet_diff.py",
+    "unet.py"
+  ],
+  "retrieved_date": "2026-10-20",
+  "license": "No LICENSE or license grant is provided in the upstream repository."
+}

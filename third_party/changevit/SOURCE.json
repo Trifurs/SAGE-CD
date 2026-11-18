@@ -1,0 +1,74 @@
+{
+  "repository": "https://github.com/zhuduowang/ChangeViT",
+  "commit": "165422b341a52b3d30c18696667900d4c9c01482",
+  "verified_date": "2026-10-21",
+  "paper_doi": "10.1016/j.patcog.2025.112539",
+  "variant": "ChangeViT-S: 12 blocks, 384 embedding channels, 6 attention heads, patch16; author detail-capture and feature-injection decoder",
+  "initialization": "scratch for both ViT and detail-capture; no DINOv2/DeiT/ImageNet checkpoint access or download",
+  "license": "CC BY-NC-SA 4.0 for the author repository; embedded DINOv2 sources retain Apache-2.0 notices",
+  "license_files": [
+    "LICENSE",
+    "LICENSE-APACHE-2.0"
+  ],
+  "original_sha256": {
+    "LICENSE": "1349a4b6148492b44f629e64eed676612e234fe9a839e4f3b277c1482c8849f1",
+    "README.md": "dcba4d858b8d8be6ce33bfd043bc65fe3e7f3b68c6bda591e3e411d7abbf6808",
+    "main.py": "67ade52d14c3708ad78e0512e140fd225c9eadaec91f10c34ca59d340f83a03c",
+    "model/decoder.py": "7299760531b513e07c6d1ba5a4fb1892c7fb5ac11f58d14ccb3641404d1845a6",
+    "model/encoder.py": "cc29e8e40b2c62e4d64306f188dbbf7f46f59a4fd7cc005e2642f70eaf62d69b",
+    "model/layers/__init__.py": "5b5f637b2371089e34e0bec9a49518e2250f915aa9e10cae83a32f8e671ad24f",
+    "model/layers/attention.py": "975a249cde9f53d89961228724412600afd027746bd9ea61f5497d0fd25e0733",
+    "model/layers/block.py": "37621cd7cb55c0c6fc95a79a67e5d0a4917e3c195f93e287a1a0c4ad17491c18",
+    "model/layers/dino_head.py": "9fdb1fa61c0609dc0876f711f9d0d828c33bf9fd972aab3d9c968d44e16b98d1",
+    "model/layers/drop_path.py": "b9f8236e86054b9d9a71275efcad2a9ecaa1f86b529d4b8d6109ddb5e806f67a",
+    "model/layers/layer_scale.py": "abb7bbfae152a9de2e6d0961ab5e75c79428e849281bfe50dd07b66b54b485d1",
+    "model/layers/mlp.py": "255825c73b60a916dd00eb1e38aacbcdbf316e40d6a005efb46e245b7edb43aa",
+    "model/layers/patch_embed.py": "40da6add3d811198ea3e17cb99cdd4e5cda59e369efbbe3d18d89308618cf142",
+    "model/layers/swiglu_ffn.py": "816539ba3958644009cb45fc00f033881574843beedaa41028ca191fcedea271",
+    "model/resnet.py": "f39993b8d5bb0b8a49d4ba1a8d837fbe3e1da992064c0c2ec14d9c453b05edc1",
+    "model/trainer.py": "632981496013d2c95d35d58ff8a889824390f3caff7b4e55f03b1498d9043d90",
+    "model/utils.py": "1267e1eb5ae97a9c8bfb35cc1c51dd7d5261007ea8c6c339f85f3d4a5b327425",
+    "requirements.txt": "f33867362e9c453e725c66a09f8d3d507a1c9053c903b0411912ea5b230eeea1"
+  },
+  "runtime_sha256": {
+    "__init__.py": "335d6ae6c666db97f7b359d227b88617706dd16936e96e472550487f364eb411",
+    "decoder.py": "539706a6f8c17d0ee97a0423ca6ccfee519281b5449f429226d86fb847c6b86c",
+    "encoder.py": "e17142137395946b230a4c270fbbe35c6cd9bb89b803f2d6298d29cfe7003037",
+    "layers/__init__.py": "5b5f637b2371089e34e0bec9a49518e2250f915aa9e10cae83a32f8e671ad24f",
+    "layers/attention.py": "c022680181f564fca2857775a27e0531725a317fcdaa5809ee2408014dd7eff3",
+    "layers/block.py": "6f6ed856870340680404dbce89e8923b83b9ce35d859dd7acb884643885c3698",
+    "layers/dino_head.py": "9fdb1fa61c0609dc0876f711f9d0d828c33bf9fd972aab3d9c968d44e16b98d1",
+    "layers/drop_path.py": "b9f8236e86054b9d9a71275efcad2a9ecaa1f86b529d4b8d6109ddb5e806f67a",
+    "layers/layer_scale.py": "abb7bbfae152a9de2e6d0961ab5e75c79428e849281bfe50dd07b66b54b485d1",
+    "layers/mlp.py": "255825c73b60a916dd00eb1e38aacbcdbf316e40d6a005efb46e245b7edb43aa",
+    "layers/patch_embed.py": "40da6add3d811198ea3e17cb99cdd4e5cda59e369efbbe3d18d89308618cf142",
+    "layers/swiglu_ffn.py": "08d7da559f0bd086de9eb0a199bd5fb4f429951c9adb940c6d16e2e7db784143",
+    "resnet.py": "ad7ad012cde0fc85991fa14058bcff94dfdc1c35d3b8595702fef81d28ff2a3b",
+    "trainer.py": "a7bfff8fd0323a7e6c47183a1791ab374501ed5f22d27c6982bb394dd0b852eb",
+    "utils.py": "015cf91bb4a6951df85875ab4d7f169143cbd9ffd7768e13c0f991ba9bbed7f7"
+  },
+  "patch": "minimal_runtime.patch",
+  "patch_sha256": "0ea8ac91b9fed0145131930bb9ef273b6570f7c24b7d7756cc8b2ed3c21481a8",
+  "adapter": "model/comparison/changevit.py",
+  "adapter_sha256": "09bd155e912ffec9e156b394dac0f2730cee15ccc0cfea1684aaf4dfb1bb5328",
+  "modifications": [
+    "Package-relative imports; silence construction logging and intentional optional-backend warnings.",
+    "Extend only the native ViT patch projection and ResNet first convolution to six/seven bands per timestamp.",
+    "Remove automatic DINOv2/DeiT local-file loading and the pretrained ResNet download; keep native random initialization.",
+    "Fix the author-provided pure PyTorch attention fallback; no optional xFormers dependency or environment-selected math backend.",
+    "Expose the existing classifier pre-sigmoid logits through an optional argument; preserve the default author probability interface.",
+    "Derive token map height/width from input dimensions, equal to the author hardcoded 16x16 for every 256x256 training tile.",
+    "Adapter only: remove unused ResNet layer4/fc/avgpool and freeze the unused masked-pretraining token; no active forward operation changes.",
+    "Adapter only: append the static prior unchanged to both temporal streams; pad non-multiple-of-16 dimensions and crop output back."
+  ],
+  "reproduction_scope": "Architecture comparison under the shared project multispectral scratch-training protocol; not reproduction of DINOv2/ImageNet-pretrained published accuracy.",
+  "primary_sources": [
+    "https://doi.org/10.1016/j.patcog.2025.112539",
+    "https://github.com/zhuduowang/ChangeViT/tree/165422b341a52b3d30c18696667900d4c9c01482",
+    "https://arxiv.org/html/2406.12847v1#S4.SS1",
+    "https://arxiv.org/html/2406.12847v1#S4.T6"
+  ],
+  "runtime_notes": [
+    "The preserved author positional-embedding interpolation invokes bicubic resize even on 256x256 inputs. PyTorch 2.11 warns that its CUDA backward is nondeterministic; seeded runs are reproducible in configuration but are not guaranteed bitwise identical on CUDA."
+  ]
+}

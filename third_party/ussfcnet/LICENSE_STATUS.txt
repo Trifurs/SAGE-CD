@@ -1,0 +1,4 @@
+Upstream repository: https://github.com/SUST-reynole/USSFC-Net
+Commit: 49ee4308ad6eb846390af231ae75140b0b93a9e1
+
+The checked upstream commit has no LICENSE file and declares no explicit software license in its README or the copied network files. This directory retains the upstream provenance and does not assign an MIT, Apache, or other license to the authors' code.

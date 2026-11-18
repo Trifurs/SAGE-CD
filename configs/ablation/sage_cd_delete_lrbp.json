@@ -1,0 +1,8 @@
+{
+  "extends": "../default.json",
+  "model": {
+    "name": "sage_cd_delete_lrbp",
+    "in_channels": 13
+  },
+  "output_dir": "runs/ablation/sage_cd_delete_lrbp/observed/seed42"
+}

@@ -1,0 +1,2 @@
+-r requirements-comparison.txt
+pytest==9.2.0

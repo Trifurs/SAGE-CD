@@ -1,0 +1,8 @@
+{
+  "extends": "../default.json",
+  "model": {
+    "name": "cdmamba",
+    "in_channels": 13
+  },
+  "output_dir": "runs/comparison/cdmamba/observed/seed42"
+}

@@ -1,0 +1,28 @@
+{
+  "repository": "https://github.com/likyoo/Siam-NestedUNet",
+  "commit": "aed3f1833f3d9d3eccba8c894fd097f358b5329e",
+  "retrieved": "2026-10-20",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2020 likyoo",
+  "files": {
+    "Models.py": {
+      "upstream_path": "models/Models.py",
+      "url": "https://raw.githubusercontent.com/likyoo/Siam-NestedUNet/aed3f1833f3d9d3eccba8c894fd097f358b5329e/models/Models.py",
+      "sha256": "c14f3da927c21ea5503ac333a42afd3e5a9ed05efece962b637eb10eb15186c5",
+      "modified": false
+    },
+    "LICENSE": {
+      "upstream_path": "LICENSE",
+      "url": "https://raw.githubusercontent.com/likyoo/Siam-NestedUNet/aed3f1833f3d9d3eccba8c894fd097f358b5329e/LICENSE",
+      "sha256": "1483d321bc5234386be7eceda64de7087f1048cfa355d3c0a66b8200ec8d6244",
+      "modified": false
+    },
+    "UPSTREAM_README.md": {
+      "upstream_path": "README.md",
+      "url": "https://raw.githubusercontent.com/likyoo/Siam-NestedUNet/aed3f1833f3d9d3eccba8c894fd097f358b5329e/README.md",
+      "sha256": "562163652d88dfe013f903fbcc3ed63f20dea019549a3a42d30db4f38fcc1011",
+      "modified": false
+    }
+  },
+  "publication_metadata_url": "https://api.crossref.org/works/10.1109/LGRS.2021.3056416"
+}

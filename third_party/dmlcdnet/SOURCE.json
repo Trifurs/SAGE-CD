@@ -1,0 +1,16 @@
+{
+  "repository": "https://github.com/Trifurs/DMLCDNet",
+  "commit": "ca8d89379cc671f32c6ab3d6c2ee47e434054cc1",
+  "upstream_path": "Code/model/dmlcdnet.py",
+  "paper_doi": "10.1016/j.jag.2026.105116",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Trifurs",
+  "upstream_sha256": "07b154936b707d4770bbcdd0378e1e5695ad025c208e9c93b7b5d0e9f91554ea",
+  "runtime_sha256": "97dfd39b0271d0f75b91d99a5229e3f6723bc7dc88ef23c59236a651f16d3cd8",
+  "changes": [
+    "Move DynamicFusionModule adapt_conv from forward into __init__ and register/train/save its parameters; instantiate based on known branch count.",
+    "Clamp each Mamba axis window to its actual sequence length for narrow rectangular features; preserve original windowing when both axes already fit.",
+    "Do not register the unused fusion attention when no auxiliary branches are configured; the optical-only active graph is unchanged."
+  ],
+  "backend": "Real official mamba_ssm.Mamba with CUDA selective_scan; no surrogate implementation."
+}

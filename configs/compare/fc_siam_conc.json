@@ -1,0 +1,8 @@
+{
+  "extends": "../default.json",
+  "model": {
+    "name": "fc_siam_conc",
+    "in_channels": 13
+  },
+  "output_dir": "runs/comparison/fc_siam_conc/observed/seed42"
+}

@@ -1,0 +1,8 @@
+The pinned authors' README declares Apache-2.0 and links to a LICENSE file,
+but no LICENSE file is present in commit bc07c72cee78bfe51f7ae39c84faded8f349537c.
+The original README is preserved under upstream/. This project records that
+declaration without inventing a missing copyright notice or license file.
+
+models/mamba_customer.py identifies its Mamba-derived code as copyright
+(c) 2023 Tri Dao, Albert Gu. The official Mamba Apache-2.0 license is retained
+as MAMBA_LICENSE. The expanded real Mamba operator retains this attribution.

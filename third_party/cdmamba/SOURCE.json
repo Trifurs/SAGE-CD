@@ -1,0 +1,48 @@
+{
+  "repository": "https://github.com/zmoka-zht/CDMamba",
+  "commit": "bc07c72cee78bfe51f7ae39c84faded8f349537c",
+  "paper_doi": "10.1109/TGRS.2025.3545012",
+  "publication_year": 2025,
+  "files": [
+    {
+      "path": "models/CDMamba.py",
+      "upstream_sha256": "d69621744170b697e5612cf7cbcf4e400731b6e3688236d7f53b060705f31a6b",
+      "runtime_sha256": "e9a4c7c356c374ba79824bed86fc8de18cdc37758d425f745898fafb9f82920d"
+    },
+    {
+      "path": "models/mamba_customer.py",
+      "upstream_sha256": "2eeb03d7fa97396beac4554a0063a3a2c8296bad25f4e8db07a840baef263194",
+      "runtime_sha256": "9d9049d13c26ebb7846712490d2494b46a789f5cceb53589ecfc538dab72b3b4"
+    }
+  ],
+  "license_status": "Author README declares Apache-2.0, but this pinned repository contains no LICENSE file. Preserve this qualification; Mamba-derived code copyright and Apache license are separately retained.",
+  "adaptations": [
+    "Package-relative import and remove constructor print statements.",
+    "Restore missing Vim mamba_inner_fn_no_out_proj with the same causal-convolution/projection/gating formula and official mamba_ssm selective_scan_fn CUDA, retaining both temporal directions and local/global branches.",
+    "Fix the optional causal-conv1d missing-import tuple assignment from None to (None, None)."
+  ],
+  "published_configuration": {
+    "init_filters": 16,
+    "blocks_down": [
+      1,
+      2,
+      2,
+      4
+    ],
+    "blocks_up": [
+      1,
+      1,
+      1
+    ],
+    "mode": "AGLGF",
+    "stage": 2,
+    "conv_mode": "orignal_dinner",
+    "local_query_model": "orignal_dinner",
+    "mamba_act": "relu",
+    "up_mode": "SRCM",
+    "up_conv_mode": "deepwise",
+    "resdiual": false,
+    "diff_abs": "later"
+  },
+  "compatibility_sha256": "7489f7d3095be125263f74708be22be2b8ee6b3b1daf8ca67828e154123192c4"
+}

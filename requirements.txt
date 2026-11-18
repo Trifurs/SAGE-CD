@@ -1,0 +1,5 @@
+# Main model, dataset, loss, inference and progress only.
+torch==2.11.0
+numpy==2.2.6
+rasterio==1.4.4
+tqdm==4.67.3

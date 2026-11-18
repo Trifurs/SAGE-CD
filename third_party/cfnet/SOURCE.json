@@ -1,0 +1,38 @@
+{
+  "repository": "https://github.com/wifiBlack/CFNet",
+  "commit": "54acadab23b9d9395ec6814386c2d4a1253eac5a",
+  "retrieved_date": "2026-10-21",
+  "license": "Apache-2.0",
+  "original_sha256": {
+    "CFNet.py": "11873888799fe44b7c77ab61b5c7e1079e35c300d2eb487d35cda269d86264a3",
+    "change_decoder.py": "f12af2ef54b4c44130450ebef4387a9f17765880781e89de888dc49ef52f2edc",
+    "content_decoder.py": "06987e827effa9f2f15523c0d9ef4f87d1577fd5a3b6f77928f04aa3fa8f813b",
+    "encoder.py": "70fde7bf655ac45cfff24a0767edce14a06af86b5f37cc7f48c8e36446719e76",
+    "focuser.py": "ffac6a58f22c72f4a998e20b24c9f19bdcb650f900f381ad680c1801302c7250",
+    "utils.py": "b253f44601270416e3d72a4c7e8be4ee56fc6ea1681631b9f9c61402779a2ca3"
+  },
+  "runtime_sha256": {
+    "CFNet.py": "a9b94785e9bee307965782eeaae787162c3e9d0f7f7631bacd55707fbadfb1af",
+    "change_decoder.py": "a692171ba3ba5da51bcc941acf2e564b21b697ca9d8f6220f3426029a4595743",
+    "content_decoder.py": "e69e50a5404cc1d353f79afeeb6a0c418a23116ccbd0e77c0c6d4f519b95e5cb",
+    "encoder.py": "96571415edfc6f680efcbf99155f93b613102bd7f3baa2831477a5ade555162f",
+    "focuser.py": "ffac6a58f22c72f4a998e20b24c9f19bdcb650f900f381ad680c1801302c7250",
+    "utils.py": "b253f44601270416e3d72a4c7e8be4ee56fc6ea1681631b9f9c61402779a2ca3"
+  },
+  "paper_doi": "10.1109/JSTARS.2025.3574173",
+  "changes": [
+    "Package relative imports; disable implicit ImageNet weights; expand original EfficientNet-B5 stem to six/seven bands.",
+    "Delegate autocast to common engine; author passes invalid cuda:0/CPU device strings.",
+    "Remove original terminal tanh and expose its preactivation as common BCE logits. Author uses 0/1 MSE targets and tanh(score)>.5 evaluation, so this is an explicit output/loss adaptation, not probability or decision equivalence.",
+    "Remove only CBAM outputs discarded by upstream ContentDecoder and the fifth temporal fusion block never indexed by four-scale forward. Active 256x256 graph is unchanged."
+  ],
+  "training_scope": "Architecture comparison under common BCE+Dice, not original MSE plus sampled content-constraint training recipe; no claim of reproducing paper accuracy.",
+  "additional_upstream_sha256": {
+    "dataset/dataset.py": "ef9d26a5dba2721b64a537a6f6820fba1f87fd78d70376f5b6e40e0f7ca2e430",
+    "loss/loss.py": "2c206664d43c02e5b64c510293541e57ca6a19d7f2bde76edb68b1633c6628e8",
+    "loss/content_loss.py": "333db1fc946ca9de42e6807c9637da1235fad81bbc05a3b7a88c02cc19a86043",
+    "loss/change_loss.py": "af6af0c2cde72b94a4854180a4fffa6c3dd3ba161da5899d40439d96686492d8",
+    "train.py": "a67efd6bcdda58d7b9a0fa228abdae00c866adbfb7b347684520edd5e37b91a8",
+    "test.py": "4a6f0125b212b155873bfe692e76ccae0feb3c7b87fa38f2b7a35851639b92a1"
+  }
+}

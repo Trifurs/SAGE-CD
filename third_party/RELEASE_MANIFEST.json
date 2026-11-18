@@ -1,0 +1,345 @@
+{
+  "kind": "sage_cd_comparison_runtime_v1",
+  "scope": "Pinned runtime source and original source/license notices only; raw upstream copies, backend build history and old verification logs are excluded.",
+  "source_records": "Each original SOURCE.json is preserved byte-for-byte. Its upstream hashes may describe provenance-only files intentionally absent from this runtime distribution; files below are the complete distribution whitelist.",
+  "packages": {
+    "snunet_cd": {
+      "Models.py": {
+        "bytes": 10423,
+        "sha256": "c14f3da927c21ea5503ac333a42afd3e5a9ed05efece962b637eb10eb15186c5"
+      },
+      "__init__.py": {
+        "bytes": 71,
+        "sha256": "3933f5c7547c4d42d0d9525a2ce15bc17b387f161f5dc50584e516df6bf4cfea"
+      },
+      "SOURCE.json": {
+        "bytes": 1219,
+        "sha256": "9ea71546a78842acc3fb5f13486fbd1140ca2effa2ab580e66965413e705f9fe"
+      },
+      "LICENSE": {
+        "bytes": 1063,
+        "sha256": "1483d321bc5234386be7eceda64de7087f1048cfa355d3c0a66b8200ec8d6244"
+      }
+    },
+    "cdmamba": {
+      "models/CDMamba.py": {
+        "bytes": 15695,
+        "sha256": "e9a4c7c356c374ba79824bed86fc8de18cdc37758d425f745898fafb9f82920d"
+      },
+      "models/mamba_customer.py": {
+        "bytes": 50411,
+        "sha256": "9d9049d13c26ebb7846712490d2494b46a789f5cceb53589ecfc538dab72b3b4"
+      },
+      "selective_scan_compat.py": {
+        "bytes": 2149,
+        "sha256": "7489f7d3095be125263f74708be22be2b8ee6b3b1daf8ca67828e154123192c4"
+      },
+      "SOURCE.json": {
+        "bytes": 1813,
+        "sha256": "d30da73d8c73ab64b623f8782f146bd439cc5efb08b3c940ffa3f538845a65f6"
+      },
+      "LICENSE_STATUS.txt": {
+        "bytes": 538,
+        "sha256": "1d0593276412c3b287f48b94fc734bdb3610dc39271de8131836d9feec2b298c"
+      },
+      "MAMBA_LICENSE": {
+        "bytes": 11348,
+        "sha256": "760939b000194d04548ede6a857bbe735d1695d8422ec85955c8e2bd7f4b95c5"
+      },
+      "UPSTREAM_TERMS.md": {
+        "bytes": 431,
+        "sha256": "ce118ebe5c1ce99a88286bfcc84df1df738cfe104d9048d0ffb44c007296afff"
+      }
+    },
+    "ussfcnet": {
+      "networks/USSFCNet.py": {
+        "bytes": 4187,
+        "sha256": "67e3b83a0d70fe6f7413ead20f69ed46d2d4696b75ab6d7aa9b17c20e9c417de"
+      },
+      "networks/modules/CMConv.py": {
+        "bytes": 2114,
+        "sha256": "b361a4e5fcb5adadd0286e1172525380c30d6def25289bb5e65eb9d2f3ca5de0"
+      },
+      "networks/modules/MSDConv_SSFC.py": {
+        "bytes": 1144,
+        "sha256": "4cbd4e2d0333674263a0d757251e32bbd9666defcbf39956dfd931260ad4e027"
+      },
+      "networks/modules/SSFC.py": {
+        "bytes": 650,
+        "sha256": "47056515ec9f713fdd25b4159597860559c0bbc65c2dde57034af61ed4247909"
+      },
+      "SOURCE.json": {
+        "bytes": 1288,
+        "sha256": "b06a9d7fd1d32ab48ef9eedf7a3c3f3887787a6805861893f5b77a82e1b5df66"
+      },
+      "LICENSE_STATUS.txt": {
+        "bytes": 368,
+        "sha256": "353cd25d2ad732f4dd19f3374d52d4c687aeaaff211ac8e34923ebfe1fec9d92"
+      }
+    },
+    "changevit": {
+      "__init__.py": {
+        "bytes": 81,
+        "sha256": "335d6ae6c666db97f7b359d227b88617706dd16936e96e472550487f364eb411"
+      },
+      "decoder.py": {
+        "bytes": 8088,
+        "sha256": "539706a6f8c17d0ee97a0423ca6ccfee519281b5449f429226d86fb847c6b86c"
+      },
+      "encoder.py": {
+        "bytes": 13969,
+        "sha256": "e17142137395946b230a4c270fbbe35c6cd9bb89b803f2d6298d29cfe7003037"
+      },
+      "resnet.py": {
+        "bytes": 6621,
+        "sha256": "ad7ad012cde0fc85991fa14058bcff94dfdc1c35d3b8595702fef81d28ff2a3b"
+      },
+      "trainer.py": {
+        "bytes": 791,
+        "sha256": "a7bfff8fd0323a7e6c47183a1791ab374501ed5f22d27c6982bb394dd0b852eb"
+      },
+      "utils.py": {
+        "bytes": 3066,
+        "sha256": "015cf91bb4a6951df85875ab4d7f169143cbd9ffd7768e13c0f991ba9bbed7f7"
+      },
+      "layers/__init__.py": {
+        "bytes": 411,
+        "sha256": "5b5f637b2371089e34e0bec9a49518e2250f915aa9e10cae83a32f8e671ad24f"
+      },
+      "layers/attention.py": {
+        "bytes": 2714,
+        "sha256": "c022680181f564fca2857775a27e0531725a317fcdaa5809ee2408014dd7eff3"
+      },
+      "layers/block.py": {
+        "bytes": 9688,
+        "sha256": "6f6ed856870340680404dbce89e8923b83b9ce35d859dd7acb884643885c3698"
+      },
+      "layers/dino_head.py": {
+        "bytes": 2007,
+        "sha256": "9fdb1fa61c0609dc0876f711f9d0d828c33bf9fd972aab3d9c968d44e16b98d1"
+      },
+      "layers/drop_path.py": {
+        "bytes": 1157,
+        "sha256": "b9f8236e86054b9d9a71275efcad2a9ecaa1f86b529d4b8d6109ddb5e806f67a"
+      },
+      "layers/layer_scale.py": {
+        "bytes": 820,
+        "sha256": "abb7bbfae152a9de2e6d0961ab5e75c79428e849281bfe50dd07b66b54b485d1"
+      },
+      "layers/mlp.py": {
+        "bytes": 1269,
+        "sha256": "255825c73b60a916dd00eb1e38aacbcdbf316e40d6a005efb46e245b7edb43aa"
+      },
+      "layers/patch_embed.py": {
+        "bytes": 2829,
+        "sha256": "40da6add3d811198ea3e17cb99cdd4e5cda59e369efbbe3d18d89308618cf142"
+      },
+      "layers/swiglu_ffn.py": {
+        "bytes": 2253,
+        "sha256": "08d7da559f0bd086de9eb0a199bd5fb4f429951c9adb940c6d16e2e7db784143"
+      },
+      "SOURCE.json": {
+        "bytes": 5812,
+        "sha256": "bb471a856d3925cdf799c32a1b765bb7d49dcc27de0b6a21330b940444da3343"
+      },
+      "LICENSE": {
+        "bytes": 20849,
+        "sha256": "1349a4b6148492b44f629e64eed676612e234fe9a839e4f3b277c1482c8849f1"
+      },
+      "LICENSE-APACHE-2.0": {
+        "bytes": 11358,
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      }
+    },
+    "fc_cd": {
+      "siamunet_conc.py": {
+        "bytes": 7539,
+        "sha256": "2d6a4e76609713775b5d8a5039cf85dcc8a36c941323b62f9750711d4c8121ec"
+      },
+      "siamunet_diff.py": {
+        "bytes": 7528,
+        "sha256": "7fb2db177141865333d931ff24c00c35b9df60481ce2b978d3db674867f01e07"
+      },
+      "unet.py": {
+        "bytes": 6425,
+        "sha256": "e960e2b80f303f116653360ed98fa5f93c12d82a2c5ea725aab5b036fc33a851"
+      },
+      "SOURCE.json": {
+        "bytes": 828,
+        "sha256": "b9bf70462c4b36288cab77160656ce95b77f0493300aafa1fa89f73b2834bd42"
+      },
+      "LICENSE_NOTICE.md": {
+        "bytes": 1052,
+        "sha256": "fabad7ec83aa6dc4eb3ca2306120cfaa5acd8500874f968050997aa3ba369366"
+      }
+    },
+    "dmlcdnet": {
+      "dmlcdnet.py": {
+        "bytes": 23374,
+        "sha256": "97dfd39b0271d0f75b91d99a5229e3f6723bc7dc88ef23c59236a651f16d3cd8"
+      },
+      "SOURCE.json": {
+        "bytes": 1009,
+        "sha256": "e69ac93b09154413d91bd2a44bf97bc421bf9f6d696cf1cb0a3c0ebd4960173b"
+      },
+      "LICENSE": {
+        "bytes": 1064,
+        "sha256": "3d38e9c471ac9bd59660b9a53f0c50e0ad6ee8a26afac83cff301be262653871"
+      },
+      "MAMBA_LICENSE": {
+        "bytes": 11348,
+        "sha256": "760939b000194d04548ede6a857bbe735d1695d8422ec85955c8e2bd7f4b95c5"
+      }
+    },
+    "bit_cd": {
+      "__init__.py": {
+        "bytes": 62,
+        "sha256": "6fd4ab7cc937177de0b0720c94714491e8a68344df015905ad336cab9b341cef"
+      },
+      "help_funcs.py": {
+        "bytes": 6102,
+        "sha256": "588940a283eaaf33f6ea6faea1bf616c44ce19a28434ee2911d167fbc5148316"
+      },
+      "networks.py": {
+        "bytes": 14845,
+        "sha256": "aa99e09503a1c04550ffd9f5497594a08f3176c45f27f5e51701cdcdc04ec156"
+      },
+      "resnet.py": {
+        "bytes": 14351,
+        "sha256": "866ac920fa99c5e330dc375801cff589ad2bb3a6d8bfeb63e7d898d1a6efeb33"
+      },
+      "tensor_ops.py": {
+        "bytes": 814,
+        "sha256": "576ece4591a95a47c027538a09c3a2ef22d76994e44e4a19b1b0be439bdf2522"
+      },
+      "SOURCE.json": {
+        "bytes": 1361,
+        "sha256": "8c550e183511dee9e34b124bcca7607d820dc08fe28a2aa3f35280082f88e70a"
+      },
+      "LICENSE_NOTICE.md": {
+        "bytes": 434,
+        "sha256": "8d0ca55f4e458f529f75956ff4fede65863b867b196e27fdea7208f8dae792e7"
+      },
+      "UPSTREAM_TERMS.md": {
+        "bytes": 487,
+        "sha256": "706909f1db22e627f87e920b5eeab21a0f68bb0210bc8fe1f07ca427a693a2c4"
+      }
+    },
+    "smow_net": {
+      "SMOW_Net.py": {
+        "bytes": 23841,
+        "sha256": "b679172deac5017b8fcf47156140111b6b25ae44e99ca513e59e363e2fe6d64d"
+      },
+      "SOURCE.json": {
+        "bytes": 1297,
+        "sha256": "e7e6b0146da515f0ecc3ad4115ef4dbac67f5ccc4ec57661c8d504ff5b875682"
+      },
+      "LICENSE_NOTICE.txt": {
+        "bytes": 387,
+        "sha256": "9de6e46d226ef99d924935d21b1e88b710c24c0653db929bf0b1007a817edb99"
+      }
+    },
+    "cfnet": {
+      "__init__.py": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "runtime/__init__.py": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "runtime/CFNet.py": {
+        "bytes": 2503,
+        "sha256": "a9b94785e9bee307965782eeaae787162c3e9d0f7f7631bacd55707fbadfb1af"
+      },
+      "runtime/change_decoder.py": {
+        "bytes": 3576,
+        "sha256": "a692171ba3ba5da51bcc941acf2e564b21b697ca9d8f6220f3426029a4595743"
+      },
+      "runtime/content_decoder.py": {
+        "bytes": 2432,
+        "sha256": "e69e50a5404cc1d353f79afeeb6a0c418a23116ccbd0e77c0c6d4f519b95e5cb"
+      },
+      "runtime/encoder.py": {
+        "bytes": 3083,
+        "sha256": "96571415edfc6f680efcbf99155f93b613102bd7f3baa2831477a5ade555162f"
+      },
+      "runtime/focuser.py": {
+        "bytes": 1176,
+        "sha256": "ffac6a58f22c72f4a998e20b24c9f19bdcb650f900f381ad680c1801302c7250"
+      },
+      "runtime/utils.py": {
+        "bytes": 12607,
+        "sha256": "b253f44601270416e3d72a4c7e8be4ee56fc6ea1681631b9f9c61402779a2ca3"
+      },
+      "SOURCE.json": {
+        "bytes": 2729,
+        "sha256": "d8863e90fe65f99dae99b2696923867549185cbf18c24f94679dbab56f34f7d7"
+      },
+      "LICENSE": {
+        "bytes": 11357,
+        "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      }
+    }
+  },
+  "root_files": {
+    "__init__.py": {
+      "bytes": 88,
+      "sha256": "8ee0d07406266da74fe88cdae226cf082a1a5963dd4904641fef42b12d95f57e"
+    },
+    "README.md": {
+      "bytes": 1492,
+      "sha256": "4f1646a174af0b611d3bd42df6f92e871edc344591d755b1ba3fc1aa0851f401"
+    }
+  },
+  "comparison_adapter_files": {
+    "compare/__init__.py": {
+      "bytes": 1591,
+      "sha256": "7a74d415e4a696019e015c4213f3d04dbde572e88aea0e699acd1cc6c7eb4c6d"
+    },
+    "compare/common.py": {
+      "bytes": 657,
+      "sha256": "9a103874ce17fb095b11d835c7d7ab94230b52f7d107917186a37417500b63c8"
+    },
+    "compare/deep_learning/__init__.py": {
+      "bytes": 85,
+      "sha256": "86b4d242ab27e07c05d21163614f8c2f6ea52ea29cbb7138b1d4147cf05e87c3"
+    },
+    "compare/deep_learning/bit.py": {
+      "bytes": 1914,
+      "sha256": "df0f320d6217314e14efac65f5b6c1fa50111a544c6326cb4c1a55fbeee7fbee"
+    },
+    "compare/deep_learning/cdmamba.py": {
+      "bytes": 2917,
+      "sha256": "7a52883375d24b51626fb67f5f98ec448f98dc71fd5673c28e87abde3f15eeea"
+    },
+    "compare/deep_learning/cfnet.py": {
+      "bytes": 1410,
+      "sha256": "ef2f6de9a10cf0db005620cba00df1c8997e21f35659468971e61563e70cfa84"
+    },
+    "compare/deep_learning/changevit.py": {
+      "bytes": 2998,
+      "sha256": "e8e33c666e2ce871f5100e841e73b4cd337ab815bd17239b0d1845c1c3f939b7"
+    },
+    "compare/deep_learning/dmlcdnet.py": {
+      "bytes": 1995,
+      "sha256": "8b333d5a8c751c481e02ecc9b6e252efa4624492469367d05ad32c9193d99aad"
+    },
+    "compare/deep_learning/fc_siamese.py": {
+      "bytes": 3460,
+      "sha256": "d67125e253039b964f1e093805026ab13529cb50b6faa4b2769770d11c3590a5"
+    },
+    "compare/deep_learning/smow_net.py": {
+      "bytes": 1634,
+      "sha256": "12f7321032a92114c4cadaccae21995c7a1c18e514a02cd0fe744fd58c3a5eb0"
+    },
+    "compare/deep_learning/snunet.py": {
+      "bytes": 2287,
+      "sha256": "0973b671f56b963f82241277fdb2beaa588c80f94a8e81cf30365bf238f68cae"
+    },
+    "compare/deep_learning/ussfcnet.py": {
+      "bytes": 1932,
+      "sha256": "0ee7acda2bd2d97621b84bfb2ed059df21b03772cea14c3b19bd4a690cab91c6"
+    }
+  }
+}

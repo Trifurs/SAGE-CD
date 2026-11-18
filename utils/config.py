@@ -1,0 +1,105 @@
+"""Configuration, reproducibility and valid-pixel binary confusion metrics."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import random
+import tempfile
+import math
+
+import numpy as np
+import torch
+
+from .paths import (PROJECT_ROOT, DEFAULT_DATA_ROOT, DEFAULT_OUTPUT_ROOT,
+                    PORTABLE_DATA_ROOT, PORTABLE_OUTPUT_ROOT)
+
+
+def _merge(base, extra):
+    result = dict(base)
+    for key, value in extra.items():
+        result[key] = _merge(result[key], value) if isinstance(value, dict) and isinstance(result.get(key), dict) else value
+    return result
+
+
+def _read_config(path, seen):
+    path = Path(path).expanduser().resolve()
+    seen = set(seen)
+    if path in seen:
+        raise ValueError('Circular configuration inheritance')
+    seen.add(path)
+    cfg = json.loads(path.read_text(encoding='utf-8'))
+    if not isinstance(cfg, dict):
+        raise ValueError(f'Configuration must be a JSON object: {path}')
+    parent = cfg.pop('extends', None)
+    if parent:
+        if not isinstance(parent, str):
+            raise ValueError('extends must be a configuration filename')
+        cfg = _merge(_read_config(path.parent / parent, seen), cfg)
+    return cfg
+
+
+def load_config(path):
+    cfg = _read_config(path, set())
+    # All relative runtime paths are rooted at this project, regardless of CWD.
+    # Private/environment defaults replace only the published placeholder paths.
+    # Explicit custom locations, including saved run configs, remain untouched.
+    for block, key in (('data', 'root'), ('data', 'split_dir')):
+        value = cfg.get(block, {}).get(key)
+        if value:
+            location = (DEFAULT_DATA_ROOT if (block, key) == ('data', 'root')
+                        and value == PORTABLE_DATA_ROOT else PROJECT_ROOT / Path(value).expanduser())
+            cfg[block][key] = str(location.resolve())
+    if cfg.get('output_root'):
+        value = cfg['output_root']
+        location = DEFAULT_OUTPUT_ROOT if value == PORTABLE_OUTPUT_ROOT else PROJECT_ROOT / Path(value).expanduser()
+        cfg['output_root'] = str(location.resolve())
+    if cfg.get('output_dir'):
+        result_root = Path(cfg.get('output_root', PROJECT_ROOT))
+        cfg['output_dir'] = str((result_root / Path(cfg['output_dir']).expanduser()).resolve())
+    if isinstance(cfg.get('model', {}).get('name'), str):
+        from .checkpoint import canonical_architecture
+        cfg['model'] = canonical_architecture(cfg['model'])
+    return cfg
+
+
+def save_json(path, data):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent,
+                                         prefix='.' + path.name + '.', suffix='.tmp', delete=False) as stream:
+            temporary = Path(stream.name)
+            json.dump(data, stream, ensure_ascii=False, indent=2, allow_nan=False)
+            stream.write('\n')
+            stream.flush()
+            os.fsync(stream.fileno())
+        temporary.replace(path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def config_hash(cfg):
+    return hashlib.sha256(json.dumps(cfg, ensure_ascii=False, sort_keys=True, default=str).encode()).hexdigest()
+
+
+def seed_everything(seed):
+    os.environ.setdefault('CUBLAS_WORKSPACE_CONFIG', ':4096:8')
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+    torch.backends.cudnn.benchmark = False
+    torch.backends.cudnn.deterministic = True
+    torch.use_deterministic_algorithms(True, warn_only=True)
+
+
+def resolve_device(name='auto'):
+    if name == 'auto':
+        name = 'cuda' if torch.cuda.is_available() else 'cpu'
+    device = torch.device(name)
+    if device.type == 'cuda' and not torch.cuda.is_available():
+        raise RuntimeError('CUDA requested but unavailable; use --device cpu')
+    return device

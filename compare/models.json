@@ -1,0 +1,771 @@
+{
+  "scope": "Published architecture adaptations under the common SAGE-CD protocol; no claim to reproduce each paper's reported accuracy.",
+  "models": {
+    "fc_ef": {
+      "display_name": "FC-EF",
+      "paper": {
+        "bibtex_key": "daudt2018fully",
+        "entry_type": "inproceedings",
+        "doi": "10.1109/ICIP.2018.8451652",
+        "doi_url": "https://doi.org/10.1109/ICIP.2018.8451652",
+        "title": "Fully Convolutional Siamese Networks for Change Detection",
+        "authors": [
+          {
+            "given": "Rodrigo",
+            "family": "Caye Daudt",
+            "full_name": "Rodrigo Caye Daudt"
+          },
+          {
+            "given": "Bertrand",
+            "family": "Le Saux",
+            "full_name": "Bertrand Le Saux"
+          },
+          {
+            "given": "Alexandre",
+            "family": "Boulch",
+            "full_name": "Alexandre Boulch"
+          }
+        ],
+        "venue": "2018 25th IEEE International Conference on Image Processing (ICIP)",
+        "publication_year": 2018,
+        "publication_date": "2018-10",
+        "volume": null,
+        "issue": null,
+        "pages": "4063-4067",
+        "article_number": null,
+        "early_access_year": null,
+        "early_access_date": null,
+        "publication_primary_source": "https://ieeexplore.ieee.org/document/8451652/",
+        "publication_metadata_source": "https://api.crossref.org/works/10.1109/ICIP.2018.8451652",
+        "verified_date": "2026-10-20",
+        "conference_dates": {
+          "start": "2018-10-07",
+          "end": "2018-10-10",
+          "location": "Athens, Greece"
+        },
+        "author_name_source": "https://rcdaudt.github.io/files/2018icip-fully-convolutional.pdf",
+        "metadata_note": "Crossref truncates Bertrand to Bertr; the complete published name is taken from the author paper and publication page."
+      },
+      "official_code_url": "https://github.com/rcdaudt/fully_convolutional_change_detection",
+      "commit": "4dd83231f25319a7ebb16cbfa9912541ceabac9a",
+      "source_record": "third_party/fc_cd/SOURCE.json",
+      "preserved_structure": "Official FC-EF early-fusion architecture; fixed widths 16/32/64/128.",
+      "input_adaptation": {
+        "12_channels": "Split into before[0:6] and after[6:12]; six spectral bands per timestamp.",
+        "13_channels": "Append the identical static susceptibility band input[12:13] to each timestamp; seven channels per stream.",
+        "shared_valid_domain": "The same prepared valid mask is used for 12/13-channel comparisons.",
+        "first_layer_channels": {
+          "12_channels": 12,
+          "13_channels": 14
+        },
+        "early_fusion_note": "Concatenate two 6/7-band streams; the 13-channel project tensor is repacked as 14 channels because the same prior is provided to each date."
+      },
+      "output_adaptation": "Retain original two-class head and return z_changed-z_background; sigmoid of this value equals original two-class softmax probability.",
+      "pretrained_weights": "none; scratch by default; no implicit download",
+      "software_license_status": "No LICENSE or license grant is provided in the upstream repository.",
+      "reproduction_scope": "Published architecture with explicit dataset/interface adaptations and a common project training/evaluation protocol; not a claim to reproduce published accuracy.",
+      "runtime_modifications": [
+        "Unmodified author network files; replace parameter-free LogSoftmax by Identity in the adapter."
+      ],
+      "adapter": "compare/deep_learning/fc_siamese.py"
+    },
+    "fc_siam_conc": {
+      "display_name": "FC-Siam-conc",
+      "paper": {
+        "bibtex_key": "daudt2018fully",
+        "entry_type": "inproceedings",
+        "doi": "10.1109/ICIP.2018.8451652",
+        "doi_url": "https://doi.org/10.1109/ICIP.2018.8451652",
+        "title": "Fully Convolutional Siamese Networks for Change Detection",
+        "authors": [
+          {
+            "given": "Rodrigo",
+            "family": "Caye Daudt",
+            "full_name": "Rodrigo Caye Daudt"
+          },
+          {
+            "given": "Bertrand",
+            "family": "Le Saux",
+            "full_name": "Bertrand Le Saux"
+          },
+          {
+            "given": "Alexandre",
+            "family": "Boulch",
+            "full_name": "Alexandre Boulch"
+          }
+        ],
+        "venue": "2018 25th IEEE International Conference on Image Processing (ICIP)",
+        "publication_year": 2018,
+        "publication_date": "2018-10",
+        "volume": null,
+        "issue": null,
+        "pages": "4063-4067",
+        "article_number": null,
+        "early_access_year": null,
+        "early_access_date": null,
+        "publication_primary_source": "https://ieeexplore.ieee.org/document/8451652/",
+        "publication_metadata_source": "https://api.crossref.org/works/10.1109/ICIP.2018.8451652",
+        "verified_date": "2026-10-20",
+        "conference_dates": {
+          "start": "2018-10-07",
+          "end": "2018-10-10",
+          "location": "Athens, Greece"
+        },
+        "author_name_source": "https://rcdaudt.github.io/files/2018icip-fully-convolutional.pdf",
+        "metadata_note": "Crossref truncates Bertrand to Bertr; the complete published name is taken from the author paper and publication page."
+      },
+      "official_code_url": "https://github.com/rcdaudt/fully_convolutional_change_detection",
+      "commit": "4dd83231f25319a7ebb16cbfa9912541ceabac9a",
+      "source_record": "third_party/fc_cd/SOURCE.json",
+      "preserved_structure": "Official shared encoder with concatenated temporal skips and post-event bottleneck; fixed widths 16/32/64/128.",
+      "input_adaptation": {
+        "12_channels": "Split into before[0:6] and after[6:12]; six spectral bands per timestamp.",
+        "13_channels": "Append the identical static susceptibility band input[12:13] to each timestamp; seven channels per stream.",
+        "shared_valid_domain": "The same prepared valid mask is used for 12/13-channel comparisons."
+      },
+      "output_adaptation": "Retain original two-class head and return z_changed-z_background; sigmoid of this value equals original two-class softmax probability.",
+      "pretrained_weights": "none; scratch by default; no implicit download",
+      "software_license_status": "No LICENSE or license grant is provided in the upstream repository.",
+      "reproduction_scope": "Published architecture with explicit dataset/interface adaptations and a common project training/evaluation protocol; not a claim to reproduce published accuracy.",
+      "runtime_modifications": [
+        "Unmodified author network files; replace parameter-free LogSoftmax by Identity in the adapter."
+      ],
+      "adapter": "compare/deep_learning/fc_siamese.py"
+    },
+    "fc_siam_diff": {
+      "display_name": "FC-Siam-diff",
+      "paper": {
+        "bibtex_key": "daudt2018fully",
+        "entry_type": "inproceedings",
+        "doi": "10.1109/ICIP.2018.8451652",
+        "doi_url": "https://doi.org/10.1109/ICIP.2018.8451652",
+        "title": "Fully Convolutional Siamese Networks for Change Detection",
+        "authors": [
+          {
+            "given": "Rodrigo",
+            "family": "Caye Daudt",
+            "full_name": "Rodrigo Caye Daudt"
+          },
+          {
+            "given": "Bertrand",
+            "family": "Le Saux",
+            "full_name": "Bertrand Le Saux"
+          },
+          {
+            "given": "Alexandre",
+            "family": "Boulch",
+            "full_name": "Alexandre Boulch"
+          }
+        ],
+        "venue": "2018 25th IEEE International Conference on Image Processing (ICIP)",
+        "publication_year": 2018,
+        "publication_date": "2018-10",
+        "volume": null,
+        "issue": null,
+        "pages": "4063-4067",
+        "article_number": null,
+        "early_access_year": null,
+        "early_access_date": null,
+        "publication_primary_source": "https://ieeexplore.ieee.org/document/8451652/",
+        "publication_metadata_source": "https://api.crossref.org/works/10.1109/ICIP.2018.8451652",
+        "verified_date": "2026-10-20",
+        "conference_dates": {
+          "start": "2018-10-07",
+          "end": "2018-10-10",
+          "location": "Athens, Greece"
+        },
+        "author_name_source": "https://rcdaudt.github.io/files/2018icip-fully-convolutional.pdf",
+        "metadata_note": "Crossref truncates Bertrand to Bertr; the complete published name is taken from the author paper and publication page."
+      },
+      "official_code_url": "https://github.com/rcdaudt/fully_convolutional_change_detection",
+      "commit": "4dd83231f25319a7ebb16cbfa9912541ceabac9a",
+      "source_record": "third_party/fc_cd/SOURCE.json",
+      "preserved_structure": "Official shared encoder with absolute-difference temporal skips and post-event bottleneck; fixed widths 16/32/64/128.",
+      "input_adaptation": {
+        "12_channels": "Split into before[0:6] and after[6:12]; six spectral bands per timestamp.",
+        "13_channels": "Append the identical static susceptibility band input[12:13] to each timestamp; seven channels per stream.",
+        "shared_valid_domain": "The same prepared valid mask is used for 12/13-channel comparisons."
+      },
+      "output_adaptation": "Retain original two-class head and return z_changed-z_background; sigmoid of this value equals original two-class softmax probability.",
+      "pretrained_weights": "none; scratch by default; no implicit download",
+      "software_license_status": "No LICENSE or license grant is provided in the upstream repository.",
+      "reproduction_scope": "Published architecture with explicit dataset/interface adaptations and a common project training/evaluation protocol; not a claim to reproduce published accuracy.",
+      "runtime_modifications": [
+        "Unmodified author network files; replace parameter-free LogSoftmax by Identity in the adapter."
+      ],
+      "adapter": "compare/deep_learning/fc_siamese.py"
+    },
+    "snunet_cd": {
+      "display_name": "SNUNet-CD",
+      "paper": {
+        "bibtex_key": "fang2022snunet",
+        "entry_type": "article",
+        "doi": "10.1109/LGRS.2021.3056416",
+        "doi_url": "https://doi.org/10.1109/LGRS.2021.3056416",
+        "title": "SNUNet-CD: A Densely Connected Siamese Network for Change Detection of VHR Images",
+        "authors": [
+          {
+            "given": "Sheng",
+            "family": "Fang",
+            "full_name": "Sheng Fang"
+          },
+          {
+            "given": "Kaiyu",
+            "family": "Li",
+            "full_name": "Kaiyu Li"
+          },
+          {
+            "given": "Jinyuan",
+            "family": "Shao",
+            "full_name": "Jinyuan Shao"
+          },
+          {
+            "given": "Zhe",
+            "family": "Li",
+            "full_name": "Zhe Li"
+          }
+        ],
+        "venue": "IEEE Geoscience and Remote Sensing Letters",
+        "publication_year": 2022,
+        "publication_date": "2022",
+        "volume": "19",
+        "issue": null,
+        "pages": "1-5",
+        "article_number": "8007805",
+        "early_access_year": 2021,
+        "early_access_date": "2021-02-17",
+        "publication_primary_source": "https://ieeexplore.ieee.org/document/9355573",
+        "publication_metadata_source": "https://api.crossref.org/works/10.1109/LGRS.2021.3056416",
+        "verified_date": "2026-10-20"
+      },
+      "official_code_url": "https://github.com/likyoo/Siam-NestedUNet",
+      "commit": "aed3f1833f3d9d3eccba8c894fd097f358b5329e",
+      "source_record": "third_party/snunet_cd/SOURCE.json",
+      "preserved_structure": "Official SNUNet_ECAM: width 32, residual nested blocks, dense nested decoder, transposed convolution and ECAM retained.",
+      "input_adaptation": {
+        "12_channels": "Split into before[0:6] and after[6:12]; six spectral bands per timestamp.",
+        "13_channels": "Append the identical static susceptibility band input[12:13] to each timestamp; seven channels per stream.",
+        "shared_valid_domain": "The same prepared valid mask is used for 12/13-channel comparisons."
+      },
+      "output_adaptation": "Retain original two-class head and return z_changed-z_background; sigmoid of this value equals original two-class softmax probability.",
+      "pretrained_weights": "none; scratch by default; no implicit download",
+      "software_license_status": "MIT",
+      "reproduction_scope": "Published architecture with explicit dataset/interface adaptations and a common project training/evaluation protocol; not a claim to reproduce published accuracy.",
+      "runtime_modifications": [
+        "Unmodified author Models.py; one-element official output tuple unwrapped; external pad/crop only for nonstandard input sizes."
+      ],
+      "adapter": "compare/deep_learning/snunet.py"
+    },
+    "bit": {
+      "display_name": "BIT",
+      "paper": {
+        "bibtex_key": "chen2022bit",
+        "entry_type": "article",
+        "doi": "10.1109/TGRS.2021.3095166",
+        "doi_url": "https://doi.org/10.1109/TGRS.2021.3095166",
+        "title": "Remote Sensing Image Change Detection With Transformers",
+        "authors": [
+          {
+            "given": "Hao",
+            "family": "Chen",
+            "full_name": "Hao Chen"
+          },
+          {
+            "given": "Zipeng",
+            "family": "Qi",
+            "full_name": "Zipeng Qi"
+          },
+          {
+            "given": "Zhenwei",
+            "family": "Shi",
+            "full_name": "Zhenwei Shi"
+          }
+        ],
+        "venue": "IEEE Transactions on Geoscience and Remote Sensing",
+        "publication_year": 2022,
+        "publication_date": "2022",
+        "volume": "60",
+        "issue": null,
+        "pages": "1-14",
+        "article_number": "5607514",
+        "early_access_year": 2021,
+        "early_access_date": "2021-07-20",
+        "publication_primary_source": "https://ieeexplore.ieee.org/document/9491802",
+        "publication_metadata_source": "https://api.crossref.org/works/10.1109/TGRS.2021.3095166",
+        "verified_date": "2026-10-20"
+      },
+      "official_code_url": "https://github.com/justchenhao/BIT_CD",
+      "commit": "adcd7aea6f234586ffffdd4e9959404f96271711",
+      "source_record": "third_party/bit_cd/SOURCE.json",
+      "preserved_structure": "Author BASE_Transformer configuration base_transformer_pos_s4_dd8_dedim8: ResNet18-S4, four tokens, encoder depth 1, decoder depth 8, decoder head dimension 8.",
+      "input_adaptation": {
+        "12_channels": "Split into before[0:6] and after[6:12]; six spectral bands per timestamp.",
+        "13_channels": "Append the identical static susceptibility band input[12:13] to each timestamp; seven channels per stream.",
+        "shared_valid_domain": "The same prepared valid mask is used for 12/13-channel comparisons."
+      },
+      "output_adaptation": "Retain original two-class head and return z_changed-z_background; sigmoid of this value equals original two-class softmax probability.",
+      "pretrained_weights": "none; scratch by default; no implicit download",
+      "software_license_status": "Non-commercial and research purposes only; see original/README.md License section",
+      "reproduction_scope": "Published architecture with explicit dataset/interface adaptations and a common project training/evaluation protocol; not a claim to reproduce published accuracy.",
+      "runtime_modifications": [
+        "Package-relative imports",
+        "torch.hub load_state_dict_from_url compatibility",
+        "Disable implicit pretrained downloads",
+        "String equality instead of identity",
+        "Use exact PyTorch reshape/permute equivalents instead of einops dependency",
+        "Change RGB first convolution to six/seven channels; remove only S4-unused layer4 and ImageNet classification layers."
+      ],
+      "adapter": "compare/deep_learning/bit.py"
+    },
+    "ussfcnet": {
+      "display_name": "USSFC-Net",
+      "paper": {
+        "bibtex_key": "lei2023ussfc",
+        "entry_type": "article",
+        "doi": "10.1109/TGRS.2023.3261273",
+        "doi_url": "https://doi.org/10.1109/TGRS.2023.3261273",
+        "title": "Ultralightweight Spatial–Spectral Feature Cooperation Network for Change Detection in Remote Sensing Images",
+        "authors": [
+          {
+            "given": "Tao",
+            "family": "Lei",
+            "full_name": "Tao Lei"
+          },
+          {
+            "given": "Xinzhe",
+            "family": "Geng",
+            "full_name": "Xinzhe Geng"
+          },
+          {
+            "given": "Hailong",
+            "family": "Ning",
+            "full_name": "Hailong Ning"
+          },
+          {
+            "given": "Zhiyong",
+            "family": "Lv",
+            "full_name": "Zhiyong Lv"
+          },
+          {
+            "given": "Maoguo",
+            "family": "Gong",
+            "full_name": "Maoguo Gong"
+          },
+          {
+            "given": "Yaochu",
+            "family": "Jin",
+            "full_name": "Yaochu Jin"
+          },
+          {
+            "given": "Asoke K.",
+            "family": "Nandi",
+            "full_name": "Asoke K. Nandi"
+          }
+        ],
+        "venue": "IEEE Transactions on Geoscience and Remote Sensing",
+        "publication_year": 2023,
+        "publication_date": "2023",
+        "volume": "61",
+        "issue": null,
+        "pages": "1-14",
+        "article_number": "4402114",
+        "early_access_year": null,
+        "early_access_date": null,
+        "publication_primary_source": "https://ieeexplore.ieee.org/document/10081023",
+        "publication_metadata_source": "https://api.crossref.org/works/10.1109/TGRS.2023.3261273",
+        "verified_date": "2026-10-20",
+        "additional_primary_source": "https://bura.brunel.ac.uk/handle/2438/27115"
+      },
+      "official_code_url": "https://github.com/SUST-reynole/USSFC-Net",
+      "commit": "49ee4308ad6eb846390af231ae75140b0b93a9e1",
+      "source_record": "third_party/ussfcnet/SOURCE.json",
+      "preserved_structure": "Author USSFCNet with fixed ratio=0.5; MSDConv, CMConv, SSFC, Siamese difference fusion and decoder retained.",
+      "input_adaptation": {
+        "12_channels": "Split into before[0:6] and after[6:12]; six spectral bands per timestamp.",
+        "13_channels": "Append the identical static susceptibility band input[12:13] to each timestamp; seven channels per stream.",
+        "shared_valid_domain": "The same prepared valid mask is used for 12/13-channel comparisons."
+      },
+      "output_adaptation": "Retain original one-channel head; move its final sigmoid out of the training network to expose logits.",
+      "pretrained_weights": "none; scratch by default; no implicit download",
+      "software_license_status": "No LICENSE file or explicit software license notice was present at this commit; no license has been invented or assigned.",
+      "reproduction_scope": "Published architecture with explicit dataset/interface adaptations and a common project training/evaluation protocol; not a claim to reproduce published accuracy.",
+      "runtime_modifications": [
+        "Package-relative imports; remove profiling-only imports/main; CUDA byte mask changed to device-aware nonpersistent bool buffer; expose pre-sigmoid logits."
+      ],
+      "adapter": "compare/deep_learning/ussfcnet.py"
+    },
+    "cfnet": {
+      "display_name": "CFNet (common-loss architecture)",
+      "paper": {
+        "bibtex_key": "wu2025cfnet",
+        "entry_type": "article",
+        "doi": "10.1109/jstars.2025.3574173",
+        "doi_url": "https://doi.org/10.1109/jstars.2025.3574173",
+        "title": "CFNet: Optimizing Remote Sensing Change Detection Through Content-Aware Enhancement",
+        "authors": [
+          {
+            "given": "Fan",
+            "family": "Wu",
+            "full_name": "Fan Wu"
+          },
+          {
+            "given": "Sijun",
+            "family": "Dong",
+            "full_name": "Sijun Dong"
+          },
+          {
+            "given": "Xiaoliang",
+            "family": "Meng",
+            "full_name": "Xiaoliang Meng"
+          }
+        ],
+        "venue": "IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing",
+        "publication_year": 2025,
+        "publication_date": "2025",
+        "volume": "18",
+        "issue": null,
+        "pages": "14688-14704",
+        "article_number": null,
+        "early_access_year": null,
+        "early_access_date": null,
+        "publication_primary_source": "https://doi.org/10.1109/JSTARS.2025.3574173",
+        "publication_metadata_source": "https://api.crossref.org/works/10.1109/jstars.2025.3574173",
+        "verified_date": "2026-10-21",
+        "publication_status": "Formally published JSTARS article, 2025."
+      },
+      "official_code_url": "https://github.com/wifiBlack/CFNet",
+      "commit": "54acadab23b9d9395ec6814386c2d4a1253eac5a",
+      "source_record": "third_party/cfnet/SOURCE.json",
+      "preserved_structure": "EfficientNet-B5 four-stage encoder, two content decoders, cosine Focuser and four temporal Conv3d fusion stages.",
+      "input_adaptation": {
+        "12_channels": "Six optical bands per timestamp.",
+        "13_channels": "Append identical static susceptibility to both timestamps; seven channels each.",
+        "shared_valid_domain": "Same explicit joint valid raster."
+      },
+      "output_adaptation": "Expose original pre-tanh z as common BCE logits. Author uses 0/1 MSE targets with tanh(z)>.5 evaluation: original probability/decision semantics are not preserved.",
+      "pretrained_weights": "none; all active layers scratch; no automatic ImageNet download",
+      "software_license_status": "Apache-2.0",
+      "reproduction_scope": "Architecture comparison only: common BCE+Lovasz hinge (v5) replaces original MSE and sampled Content-Aware auxiliary constraint. Not full CFNet training-method reproduction.",
+      "runtime_modifications": [
+        "Package relative imports; disable implicit ImageNet weights; expand original EfficientNet-B5 stem to six/seven bands.",
+        "Delegate autocast to common engine; author passes invalid cuda:0/CPU device strings.",
+        "Remove original terminal tanh and expose its preactivation as common BCE logits. Author uses 0/1 MSE targets and tanh(score)>.5 evaluation, so this is an explicit output/loss adaptation, not probability or decision equivalence.",
+        "Remove only CBAM outputs discarded by upstream ContentDecoder and the fifth temporal fusion block never indexed by four-scale forward. Active 256x256 graph is unchanged."
+      ],
+      "device_requirement": "CPU or CUDA",
+      "adapter": "compare/deep_learning/cfnet.py"
+    },
+    "changevit": {
+      "display_name": "ChangeViT-S (scratch)",
+      "paper": {
+        "bibtex_key": "zhu2026changevit",
+        "entry_type": "article",
+        "doi": "10.1016/j.patcog.2025.112539",
+        "doi_url": "https://doi.org/10.1016/j.patcog.2025.112539",
+        "title": "ChangeViT: Unleashing plain vision transformers for change detection in remote sensing images",
+        "authors": [
+          {
+            "given": "Duowang",
+            "family": "Zhu",
+            "full_name": "Duowang Zhu"
+          },
+          {
+            "given": "Xiaohu",
+            "family": "Huang",
+            "full_name": "Xiaohu Huang"
+          },
+          {
+            "given": "Haiyan",
+            "family": "Huang",
+            "full_name": "Haiyan Huang"
+          },
+          {
+            "given": "Qimin",
+            "family": "Cheng",
+            "full_name": "Qimin Cheng"
+          },
+          {
+            "given": "Zheng",
+            "family": "Huang",
+            "full_name": "Zheng Huang"
+          },
+          {
+            "given": "Zhenfeng",
+            "family": "Shao",
+            "full_name": "Zhenfeng Shao"
+          }
+        ],
+        "venue": "Pattern Recognition",
+        "publication_year": 2026,
+        "publication_date": "2026-04",
+        "volume": "172",
+        "issue": null,
+        "pages": null,
+        "article_number": "112539",
+        "early_access_year": null,
+        "early_access_date": null,
+        "publication_primary_source": "https://www.sciencedirect.com/science/article/pii/S0031320325012026",
+        "publication_metadata_source": "https://api.crossref.org/works/10.1016/j.patcog.2025.112539",
+        "verified_date": "2026-10-21",
+        "metadata_note": "Author repository labels acceptance and its BibTeX as 2025; publisher/Crossref formal issue year is April 2026, volume 172 Part B. Crossref does not supply an online-publication date."
+      },
+      "official_code_url": "https://github.com/zhuduowang/ChangeViT",
+      "commit": "165422b341a52b3d30c18696667900d4c9c01482",
+      "source_record": "third_party/changevit/SOURCE.json",
+      "preserved_structure": "ChangeViT-S: 12 blocks, 384 embedding channels, 6 attention heads, patch16; author detail-capture and feature-injection decoder",
+      "input_adaptation": {
+        "12_channels": "before[0:6], after[6:12]; six native spectral channels per timestamp.",
+        "13_channels": "Append the identical susceptibility band input[12:13] to each temporal stream; seven channels per stream.",
+        "shared_valid_domain": "The same explicit observation mask is used for 12/13-channel comparisons."
+      },
+      "output_adaptation": "Return the existing one-class classifier before its sigmoid; sigmoid(logits) equals author probability output.",
+      "pretrained_weights": "scratch for both ViT and detail-capture; no DINOv2/DeiT/ImageNet checkpoint access or download",
+      "software_license_status": "CC BY-NC-SA 4.0 for the author repository; embedded DINOv2 sources retain Apache-2.0 notices",
+      "reproduction_scope": "Architecture comparison under the shared project multispectral scratch-training protocol; not reproduction of DINOv2/ImageNet-pretrained published accuracy.",
+      "runtime_modifications": [
+        "Package-relative imports; silence construction logging and intentional optional-backend warnings.",
+        "Extend only the native ViT patch projection and ResNet first convolution to six/seven bands per timestamp.",
+        "Remove automatic DINOv2/DeiT local-file loading and the pretrained ResNet download; keep native random initialization.",
+        "Fix the author-provided pure PyTorch attention fallback; no optional xFormers dependency or environment-selected math backend.",
+        "Expose the existing classifier pre-sigmoid logits through an optional argument; preserve the default author probability interface.",
+        "Derive token map height/width from input dimensions, equal to the author hardcoded 16x16 for every 256x256 training tile.",
+        "Adapter only: remove unused ResNet layer4/fc/avgpool and freeze the unused masked-pretraining token; no active forward operation changes.",
+        "Adapter only: append the static prior unchanged to both temporal streams; pad non-multiple-of-16 dimensions and crop output back."
+      ],
+      "adapter": "compare/deep_learning/changevit.py"
+    },
+    "smow_net": {
+      "display_name": "SMOW-Net",
+      "paper": {
+        "bibtex_key": "liao2026smow",
+        "entry_type": "article",
+        "doi": "10.1016/j.patcog.2026.113855",
+        "doi_url": "https://doi.org/10.1016/j.patcog.2026.113855",
+        "title": "Remote sensing change detection via spatiotemporal multi-scale fusion and optical flow warping",
+        "authors": [
+          {
+            "given": "Chunde",
+            "family": "Liao",
+            "full_name": "Chunde Liao"
+          },
+          {
+            "given": "Kuangrong",
+            "family": "Hao",
+            "full_name": "Kuangrong Hao"
+          },
+          {
+            "given": "Bing",
+            "family": "Wei",
+            "full_name": "Bing Wei"
+          },
+          {
+            "given": "Xue-song",
+            "family": "Tang",
+            "full_name": "Xue-song Tang"
+          },
+          {
+            "given": "Lihong",
+            "family": "Ren",
+            "full_name": "Lihong Ren"
+          }
+        ],
+        "venue": "Pattern Recognition",
+        "publication_year": 2026,
+        "publication_date": "2026-11",
+        "volume": "179",
+        "issue": null,
+        "pages": null,
+        "article_number": "113855",
+        "early_access_year": null,
+        "early_access_date": null,
+        "publication_primary_source": "https://www.sciencedirect.com/science/article/abs/pii/S0031320326008204",
+        "publication_metadata_source": "https://api.crossref.org/works/10.1016/j.patcog.2026.113855",
+        "verified_date": "2026-10-21",
+        "publication_status": "Formal publisher journal article/DOI available, assigned November 2026 issue (future relative to checked date 2026-10-21); not classified as merely arXiv."
+      },
+      "official_code_url": "https://github.com/ChundeLiao/SMOW-Net",
+      "commit": "dac94bb52bebbd513bec018ce45265e28f7ee90f",
+      "source_record": "third_party/smow_net/SOURCE.json",
+      "preserved_structure": "Full author SMOW-Net: decomposed 3D ResNet18, spatiotemporal multiscale fusion, optical-flow warping and Transformer.",
+      "input_adaptation": {
+        "12_channels": "Six optical bands per timestamp.",
+        "13_channels": "Append identical static susceptibility to both timestamps; seven channels each.",
+        "shared_valid_domain": "Same explicit joint valid raster."
+      },
+      "output_adaptation": "Remove author terminal sigmoid and retain its one-channel preactivation.",
+      "pretrained_weights": "none; all active layers scratch; no automatic ImageNet download",
+      "software_license_status": "Non-commercial and research purposes only; verbatim README statement retained in LICENSE_NOTICE.txt",
+      "reproduction_scope": "Author architecture with explicit multispectral adaptation under shared scratch training; not paper accuracy reproduction.",
+      "runtime_modifications": [
+        "Return original one-channel classifier logits without terminal sigmoid.",
+        "OFW interpolation size follows input features instead of hardcoded (2,128,128); identical for original 256x256 inputs."
+      ],
+      "device_requirement": "CPU or CUDA",
+      "adapter": "compare/deep_learning/smow_net.py"
+    },
+    "dmlcdnet": {
+      "display_name": "DMLCDNet",
+      "paper": {
+        "bibtex_key": "liu2026dmlcdnet",
+        "entry_type": "article",
+        "doi": "10.1016/j.jag.2026.105116",
+        "doi_url": "https://doi.org/10.1016/j.jag.2026.105116",
+        "title": "Enhancing Sentinel-2 landslide change detection by integrating multispectral, deformation, and topographic information",
+        "authors": [
+          {
+            "given": "Bo",
+            "family": "Liu",
+            "full_name": "Bo Liu"
+          },
+          {
+            "given": "Deren",
+            "family": "Li",
+            "full_name": "Deren Li"
+          },
+          {
+            "given": "Xiongwu",
+            "family": "Xiao",
+            "full_name": "Xiongwu Xiao"
+          },
+          {
+            "given": "Zhenfeng",
+            "family": "Shao",
+            "full_name": "Zhenfeng Shao"
+          },
+          {
+            "given": "Yingbing",
+            "family": "Li",
+            "full_name": "Yingbing Li"
+          },
+          {
+            "given": "Haobin",
+            "family": "Zhang",
+            "full_name": "Haobin Zhang"
+          },
+          {
+            "given": "Yunong",
+            "family": "Chen",
+            "full_name": "Yunong Chen"
+          },
+          {
+            "given": "Zhenbei",
+            "family": "Zhang",
+            "full_name": "Zhenbei Zhang"
+          },
+          {
+            "given": "Siyuan",
+            "family": "Wang",
+            "full_name": "Siyuan Wang"
+          },
+          {
+            "given": "Boshen",
+            "family": "Chang",
+            "full_name": "Boshen Chang"
+          }
+        ],
+        "venue": "International Journal of Applied Earth Observation and Geoinformation",
+        "publication_year": 2026,
+        "publication_date": "2026-02",
+        "volume": "146",
+        "issue": null,
+        "pages": "105116",
+        "article_number": "105116",
+        "early_access_year": null,
+        "early_access_date": null,
+        "publication_primary_source": "https://www.sciencedirect.com/science/article/pii/S1569843226000324",
+        "publication_metadata_source": "https://api.crossref.org/works/10.1016/j.jag.2026.105116",
+        "verified_date": "2026-10-20"
+      },
+      "official_code_url": "https://github.com/Trifurs/DMLCDNet",
+      "commit": "ca8d89379cc671f32c6ab3d6c2ee47e434054cc1",
+      "source_record": "third_party/dmlcdnet/SOURCE.json",
+      "preserved_structure": "Author DMLCDNet with real mamba_ssm.Mamba and CUDA selective_scan; original fusion projection registered persistently as a disclosed bug fix.",
+      "input_adaptation": {
+        "12_channels": "Before six and after six spectral bands with no auxiliary branch.",
+        "13_channels": "Before six and after six spectral bands plus one separate susceptibility channel in the dynamic auxiliary branch.",
+        "shared_valid_domain": "The same prepared valid mask is used for 12/13-channel comparisons.",
+        "scope": "The current dataset has no full deformation/topographic sensor combination from the original paper; a susceptibility prior does not reproduce those missing modalities."
+      },
+      "output_adaptation": "Retain original two-class head and return z_changed-z_background; sigmoid of this value equals original two-class softmax probability.",
+      "pretrained_weights": "none; scratch by default; no implicit download",
+      "software_license_status": "MIT",
+      "reproduction_scope": "Published architecture with explicit dataset/interface adaptations and a common project training/evaluation protocol; not a claim to reproduce published accuracy.",
+      "runtime_modifications": [
+        "Move DynamicFusionModule adapt_conv from forward into __init__ and register/train/save its parameters; instantiate based on known branch count.",
+        "Omit the unused auxiliary attention module for the optical-only 12-channel branch; active 256x256 author computation is unchanged.",
+        "Bound local Mamba windows independently by height and width for narrow rectangular inputs; standard 256x256 windows are unchanged."
+      ],
+      "optional_backend": "Real mamba_ssm.Mamba with compiled CUDA selective_scan; no substitute implementation.",
+      "device_requirement": "CUDA",
+      "adapter": "compare/deep_learning/dmlcdnet.py"
+    },
+    "cdmamba": {
+      "display_name": "CDMamba",
+      "paper": {
+        "bibtex_key": "zhang2025cdmamba",
+        "entry_type": "article",
+        "doi": "10.1109/TGRS.2025.3545012",
+        "doi_url": "https://doi.org/10.1109/TGRS.2025.3545012",
+        "title": "CDMamba: Incorporating Local Clues Into Mamba for Remote Sensing Image Binary Change Detection",
+        "authors": [
+          {
+            "given": "Haotian",
+            "family": "Zhang",
+            "full_name": "Haotian Zhang"
+          },
+          {
+            "given": "Keyan",
+            "family": "Chen",
+            "full_name": "Keyan Chen"
+          },
+          {
+            "given": "Chenyang",
+            "family": "Liu",
+            "full_name": "Chenyang Liu"
+          },
+          {
+            "given": "Hao",
+            "family": "Chen",
+            "full_name": "Hao Chen"
+          },
+          {
+            "given": "Zhengxia",
+            "family": "Zou",
+            "full_name": "Zhengxia Zou"
+          },
+          {
+            "given": "Zhenwei",
+            "family": "Shi",
+            "full_name": "Zhenwei Shi"
+          }
+        ],
+        "venue": "IEEE Transactions on Geoscience and Remote Sensing",
+        "publication_year": 2025,
+        "volume": "63",
+        "pages": "1-16",
+        "publisher": "IEEE",
+        "publication_status": "journal publication; first arXiv version in 2024",
+        "publication_primary_source": "https://ieeexplore.ieee.org/document/10902569",
+        "publication_metadata_source": "https://api.crossref.org/works/10.1109/tgrs.2025.3545012",
+        "verified_date": "2026-10-21",
+        "issue": null,
+        "article_number": null
+      },
+      "official_code_url": "https://github.com/zmoka-zht/CDMamba",
+      "commit": "bc07c72cee78bfe51f7ae39c84faded8f349537c",
+      "source_record": "third_party/cdmamba/SOURCE.json",
+      "preserved_structure": "Author AGLGF stage=2 with complete bidirectional local/global Mamba and official selective_scan CUDA; no substitute block.",
+      "input_adaptation": {
+        "12_channels": "Six optical bands per timestamp.",
+        "13_channels": "Append the same susceptibility band to both six-band streams.",
+        "shared_valid_domain": "Same explicit prepared valid raster for both settings."
+      },
+      "output_adaptation": "Retain original two-class head and return z1-z0.",
+      "pretrained_weights": "none; scratch; no implicit download",
+      "software_license_status": "Author README declares Apache-2.0, but this pinned repository contains no LICENSE file. Preserve this qualification; Mamba-derived code copyright and Apache license are separately retained.",
+      "reproduction_scope": "Author architecture under shared scratch BCE+Lovasz hinge (v5); not original training recipe or accuracy reproduction.",
+      "device_requirement": "CUDA",
+      "adapter": "compare/deep_learning/cdmamba.py"
+    }
+  }
+}

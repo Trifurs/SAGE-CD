@@ -1,0 +1,25 @@
+{
+  "repository": "https://github.com/justchenhao/BIT_CD",
+  "commit": "adcd7aea6f234586ffffdd4e9959404f96271711",
+  "original_sha256": {
+    "models/networks.py": "a501801eee4d82410db6d188cb814cb92c5fcee7cfc3c9a95c87202c822881d5",
+    "models/help_funcs.py": "7f9cb1f860a7568099b4f92d222f47f9f0206d12a08704839cda86fd7b975dd8",
+    "models/resnet.py": "c306949839ae411bfe472904fd06ad7bab117f19953f84c352466df233e62de2",
+    "models/__init__.py": "acd75be12d21488c103f5cef6cd52d230cd789ca8477bb339affe75fc378703d",
+    "README.md": "e57a19d5926507d21973d189700d2464899924d4b28754a861f260c8f3a7e086"
+  },
+  "license": "Non-commercial and research purposes only; see original/README.md License section",
+  "modifications": [
+    "Package-relative imports",
+    "torch.hub load_state_dict_from_url compatibility",
+    "Disable implicit pretrained downloads",
+    "String equality instead of identity",
+    "Use exact PyTorch reshape/permute equivalents instead of einops dependency"
+  ],
+  "runtime_sha256": {
+    "networks.py": "aa99e09503a1c04550ffd9f5497594a08f3176c45f27f5e51701cdcdc04ec156",
+    "help_funcs.py": "588940a283eaaf33f6ea6faea1bf616c44ce19a28434ee2911d167fbc5148316",
+    "resnet.py": "866ac920fa99c5e330dc375801cff589ad2bb3a6d8bfeb63e7d898d1a6efeb33",
+    "tensor_ops.py": "576ece4591a95a47c027538a09c3a2ef22d76994e44e4a19b1b0be439bdf2522"
+  }
+}

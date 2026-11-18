@@ -1,0 +1,7 @@
+{
+  "extends": "../default.json",
+  "data": {
+    "susceptibility_exposure": "neutral"
+  },
+  "output_dir": "runs/prior/sage_cd/neutral/seed42"
+}
