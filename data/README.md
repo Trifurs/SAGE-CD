@@ -1,10 +1,10 @@
-# 数据格式
+# Data format
 
-仓库不包含训练数据，目前没有配置公开数据下载地址。默认数据根目录为 `data/dataset/`，可通过 `SAGE_CD_DATA_ROOT` 或实验配置中的 `data.root` 指定其他位置。
+Training data are not included in this repository, and no public download URL is currently configured. The default dataset root is `data/dataset/`. To use another location, set `SAGE_CD_DATA_ROOT` or `data.root` in an experiment configuration.
 
-## 准备后的数据集
+## Prepared dataset
 
-训练与数据集评价使用以下结构。具体栅格相对路径由 `manifest.json` 登记：
+Training and evaluation on the prepared dataset use the following structure. Relative paths to individual rasters are recorded in `manifest.json`:
 
 ```text
 dataset/
@@ -22,18 +22,18 @@ dataset/
 └── masks/valid/
 ```
 
-- `before`、`after`：各六波段 UInt8 GeoTIFF，波段顺序与描述为 B2/B3/B4/B8/B11/B12。
-- `susceptibility`：单波段 Float32，保留完整场景相对0–1尺度；不是校准的发生概率。
-- `label`：单波段 UInt8，背景0、滑坡1。
-- `valid`：单波段 UInt8，0/1共同观测域；有效域外标签在加载时转为忽略值−100。
-- 同一样本的所有角色必须具有一致尺寸、CRS 和空间变换。Byte 0/255 均可能是有效光学观测，不能据此推断缺失。
+- `before`, `after`: six-band UInt8 GeoTIFFs, with bands ordered and described as B2/B3/B4/B8/B11/B12.
+- `susceptibility`: a single Float32 band that retains the relative 0–1 scale of the full scene. It is not a calibrated probability of landslide occurrence.
+- `label`: a single UInt8 band, with 0 for background and 1 for landslides.
+- `valid`: a single UInt8 band defining the common observation domain with values 0/1. Labels outside this domain are converted to the ignore value −100 when loaded.
+- All rasters for a sample must have matching dimensions, CRS and spatial transforms. Both byte values 0 and 255 can represent valid optical observations and must not be used to infer missing data.
 
-`manifest.json` 记录样本ID、事件、原场景行列偏移及各角色路径；`event_summary.json` 记录事件网格；`DATASET_HASHES.json` 提供核心文件的字节数与 SHA256。加载与权重兼容性检查会验证实际内容，不只检查文件名。
+`manifest.json` records sample IDs, events, row/column offsets in the original scene and paths for each raster role. `event_summary.json` describes the event grids. `DATASET_HASHES.json` records the byte counts and SHA256 hashes of core files. Data loading and checkpoint compatibility checks verify file contents, not just filenames.
 
-论文实验使用六事件、1294个256×256图块，`splits/joint` 为 train903 / val193 / test198。配置 `data.split_dir` 为 `null` 时读取该目录；更换路径不应改变划分成员或输入语义。光学归一化、先验控制与评价方式见[训练协议](../docs/protocol.md)。
+The paper experiments use six events and 1,294 patches of 256×256 pixels. `splits/joint` contains 903 training, 193 validation and 198 test patches. This directory is used when `data.split_dir` is `null`. Relocating the data must preserve split membership and input semantics. See the [training protocol](../docs/protocol.md) for optical normalization, prior controls and evaluation.
 
-该划分在事件内部随机分配高重叠图块，跨集合共享空间像元；图块还经过标签比例筛选。其指标不能直接代表独立地理泛化或自然背景下的整景误报率。
+The split randomly assigns highly overlapping patches within events, so spatial pixels are shared across subsets. Patches were also filtered by label proportion. Metrics from this split do not directly establish generalization to independent geographic areas or full-scene false-positive rates under natural background conditions.
 
-## 新影像推理
+## Inference on new imagery
 
-`predict.py` 的新栅格模式直接读取对齐的 `before`、`after`、`valid` 和 `susceptibility` GeoTIFF，不要求上述 manifest、划分列表或标签。输入约束和命令示例见[主说明](../README.md#地理预测)。
+The new-raster mode in `predict.py` reads aligned `before`, `after`, `valid` and `susceptibility` GeoTIFFs directly. It does not require the dataset manifest, split lists or labels described above. See [Geospatial prediction](../README.md#geospatial-prediction) for input requirements and command examples.

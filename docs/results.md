@@ -1,12 +1,12 @@
-# 实验结果与解释范围
+# Experimental results and interpretation
 
-结果来自19条件×5种子，共95个固定端点。各条件使用验证集选定的checkpoint、共同训练配方和固定0.5阈值；先平均重叠概率，再按事件地理像元去重评分。下表为五个优化种子的均值±样本SD，单位为%。
+The results comprise 19 conditions×5 seeds, totaling 95 fixed endpoints. Each condition uses a validation-selected checkpoint, the common training settings and a fixed threshold of 0.5. Overlapping probabilities are averaged before scoring each geographic pixel once within its event. The tables report mean±sample SD across five optimization seeds, in %.
 
-## 完整文献架构比较
+## Complete comparison of published architectures
 
-所有模型均为observed条件。比较是本数据集、共同损失与从头训练配方下的架构适配结果，不代表复现各论文采用专属训练策略或预训练权重时的最佳成绩。
+All models use the observed condition. These results compare adapted architectures on this dataset with a common loss and training from scratch. They do not reproduce the best results of the original papers using their specific training strategies or pretrained weights.
 
-| 模型 | unique-pixel IoU | F1 |
+| Model | Unique-pixel IoU | F1 |
 |---|---:|---:|
 | SAGE-CD | 77.568±0.784 | 87.365±0.498 |
 | CDMamba | 75.859±2.293 | 86.257±1.496 |
@@ -21,43 +21,43 @@
 | BIT | 41.659±2.076 | 58.791±2.104 |
 | FC-Siam-diff | 41.448±3.608 | 58.532±3.612 |
 
-SAGE-CD的平均IoU高于所评估11个文献架构；相对CDMamba的平均差为+1.709 pp，但只在3/5种子领先。这不表示所有种子、所有指标或所有事件均领先，也不构成统计显著性结论。
+SAGE-CD has a higher mean IoU than the 11 evaluated published architectures. Its mean difference from CDMamba is +1.709 pp, but it leads in only 3/5 seeds. This does not imply superiority for every seed, metric or event, nor does it establish statistical significance.
 
-## 先验控制与结构删除
+## Prior controls and structural deletions
 
-| 条件 | 测试unique-pixel IoU（%） | SAGE-CD observed减该条件（pp） | 正向种子数 |
+| Condition | Test unique-pixel IoU (%) | SAGE-CD observed minus condition (pp) | Seeds with a positive difference |
 |---|---:|---:|---:|
 | SAGE-CD observed | 77.568±0.784 | — | — |
-| SAGE-CD独立重训neutral | 76.553±0.873 | +1.015 | 4/5 |
-| SAGE-CD独立重训shuffled | 77.623±1.332 | −0.055 | 2/5 |
-| 删除JDR | 76.136±1.364 | +1.432 | 4/5 |
-| 删除OAGI | 77.195±1.805 | +0.373 | 3/5 |
-| 删除LRBP | 77.080±1.490 | +0.488 | 4/5 |
+| SAGE-CD independently retrained neutral | 76.553±0.873 | +1.015 | 4/5 |
+| SAGE-CD independently retrained shuffled | 77.623±1.332 | −0.055 | 2/5 |
+| Delete JDR | 76.136±1.364 | +1.432 | 4/5 |
+| Delete OAGI | 77.195±1.805 | +0.373 | 3/5 |
+| Delete LRBP | 77.080±1.490 | +0.488 | 4/5 |
 
-真实P相对独立重训neutral有约1 pp平均收益，三个结构删除的平均差也为正；这些现象不能扩写为大幅先验收益或每个模块稳定有效。删除的依赖关系见[协议](protocol.md)，各项效应不能相加。
+Observed P provides an average gain of approximately 1 pp over independently retrained neutral, and the mean differences against all three structural deletions are positive. These observations do not establish a large prior benefit or consistent effectiveness of every module. The deletion dependencies are described in the [protocol](protocol.md); their effects are not additive.
 
-observed未优于保留P值分布的shuffled输入，因此当前证据尚未证明准确空间位置本身的额外价值。shuffle仍保留patch级分布信息，也不能据此反推易发性完全没有价值。固定权重的先验差分与独立重训控制回答不同问题。
+Observed does not outperform shuffled input, which preserves the P value distribution. The current evidence therefore does not establish an additional benefit from accurate spatial positions themselves. Shuffle still retains patch-level distribution information, so this result does not imply that susceptibility has no value. Fixed-weight prior differences and independently retrained controls answer different questions.
 
-## 事件、低P与统计限制
+## Events, low P and statistical limitations
 
-- SAGE-CD的事件macro IoU为70.269%，CDMamba为69.933%，平均差仅0.336 pp；SAGE-CD在Arroscia、Luding事件的平均IoU低于CDMamba。
-- low-P（原始P<0.1）区域中，SAGE-CD的平均IoU为72.864%，低于CDMamba的74.499%。相对自身neutral的low-P召回平均提高0.373 pp，但只有2个种子提高、2个降低、1个持平。
-- n=5仅表示优化重复。不能将重叠patch、像元或seed×event组合当作独立地理重复，也没有据此宣称统计显著领先。
-- 随机重叠切块存在跨split空间依赖，且图块经过标签比例筛选。相同split内像元去重不消除该依赖，分数不能作为独立地理泛化或自然背景整景误报的证据。
-- 固定测试集在研究早期已被访问，当前结果不是全新盲测或首次独立测试。
+- SAGE-CD's event-macro IoU is 70.269%, versus 69.933% for CDMamba, a mean difference of only 0.336 pp. SAGE-CD has lower mean IoU than CDMamba for Arroscia and Luding.
+- In low-P regions (original P<0.1), SAGE-CD's mean IoU is 72.864%, below CDMamba's 74.499%. Relative to its own neutral condition, low-P recall increases by 0.373 pp on average, but only 2 seeds improve, 2 decline and 1 is unchanged.
+- n=5 denotes optimization repeats only. Overlapping patches, pixels or seed×event combinations must not be treated as independent geographic repeats; no statistically significant superiority is claimed on that basis.
+- Random overlapping patches introduce dependence across splits, and patches were filtered by label proportion. Deduplication within the same split does not remove this dependence. These scores are not evidence of independent geographic generalization or full-scene false-positive performance under natural background prevalence.
+- The fixed test set had already been accessed earlier in the study. These results are not a new blind evaluation or a first independent test.
 
-## 指标源表
+## Metric source tables
 
-以下文件只包含上述95个端点及其汇总，不含额外训练结果：
+The following files contain only the 95 endpoints described above and their summaries, without additional training results:
 
-- [test_summary.csv](test_summary.csv)：19条件的跨种子汇总。
-- [test_endpoints.csv](test_endpoints.csv)：95个端点、选择epoch及权重SHA。
-- [paired_contrasts.csv](paired_contrasts.csv)：配对差值及种子方向。
-- [event_endpoints.csv](event_endpoints.csv)：逐事件指标与混淆计数。
-- [prior_bins.csv](prior_bins.csv)：原始P七箱指标与支持量。
+- [test_summary.csv](test_summary.csv): summaries across seeds for 19 conditions.
+- [test_endpoints.csv](test_endpoints.csv): 95 endpoints, selected epochs and checkpoint SHA values.
+- [paired_contrasts.csv](paired_contrasts.csv): paired differences and directions across seeds.
+- [event_endpoints.csv](event_endpoints.csv): per-event metrics and confusion counts.
+- [prior_bins.csv](prior_bins.csv): metrics and support for the seven original-P bins.
 
-## 可选快速推理
+## Optional fast inference
 
-在15个完整验证端点的比较中，原路径和可选快速路径的二值预测无翻转；FP32有效域logit最大差为1.7166e−5，概率最大差为2.3842e−7。RTX5090、固定输入形状下，B1前向为7.219→6.012 ms，B8为14.258→12.890 ms，显存基本不变。
+Across 15 complete validation endpoints, the original and optional fast paths produce no binary prediction flips. The maximum FP32 valid-domain logit difference is 1.7166e−5, and the maximum probability difference is 2.3842e−7. On RTX5090 with fixed input shapes, B1 forward time is 7.219→6.012 ms and B8 is 14.258→12.890 ms, with essentially unchanged memory usage.
 
-这是单设备、不含I/O的前向计时，不能外推训练或端到端加速。默认保留原推理路径；快速路径不提供独立先验差分诊断。
+These are forward timings on a single device, excluding I/O; they do not establish training or end-to-end acceleration. The original inference path remains the default. The fast path does not provide separate prior-difference diagnostics.
