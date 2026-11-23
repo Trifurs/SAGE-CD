@@ -1,0 +1,3 @@
+-r requirements.txt
+# Connected components, sparse assignment and physical boundary distances.
+scipy==1.15.3

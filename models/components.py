@@ -125,8 +125,9 @@ def local_common_decomposition(common: Tensor, difference: Tensor,
 
 class _CommonModeCorrection(nn.Module):
     """JDR's local-regression evidence branch, initially an exact identity."""
-    def __init__(self, width: int):
+    def __init__(self, width: int, window: int = 5):
         super().__init__()
+        self.window = window
         self.ridge_raw = nn.Parameter(torch.tensor(math.log(math.expm1(.05))))
         self.proposal = nn.Sequential(_Conv(width*2, width, 1),
                                       nn.Conv2d(width, width, 1, bias=False))
@@ -139,7 +140,7 @@ class _CommonModeCorrection(nn.Module):
         with torch.autocast(device_type=common.device.type, enabled=False):
             innovation, aligned = local_common_decomposition(
                 common.float(), difference.float(),
-                F.softplus(self.ridge_raw.float())+1e-4)
+                F.softplus(self.ridge_raw.float())+1e-4, self.window)
         return self.proposal(torch.cat((innovation, aligned), 1).to(common.dtype))
 
 class JointDifferenceRepresentation(nn.Module):
@@ -153,7 +154,7 @@ class JointDifferenceRepresentation(nn.Module):
     A full-resolution spectral residual recovers detail. Generic convolution
     blocks themselves are not claimed to be an innovation.
     """
-    def __init__(self):
+    def __init__(self, window: int = 5):
         super().__init__()
         widths = (40, 80, 144, 208)
         self.encoder = nn.ModuleList()
@@ -171,7 +172,7 @@ class JointDifferenceRepresentation(nn.Module):
         nn.init.constant_(self.coarse_head[-1].bias, math.log(.0627177957 / (1-.0627177957)))
         self.detail = nn.Sequential(_Conv(12, 16), _Conv(16, 16), nn.Conv2d(16, 1, 1))
         nn.init.zeros_(self.detail[-1].bias)
-        self.common_regression = nn.ModuleList(_CommonModeCorrection(width) for width in widths)
+        self.common_regression = nn.ModuleList(_CommonModeCorrection(width, window) for width in widths)
 
     def forward(self, before: Tensor, after: Tensor) -> tuple[Tensor, Tensor, Tensor]:
         batch = before.shape[0]
@@ -206,7 +207,7 @@ class OpticalAffinityGraphInference(nn.Module):
     positive unary precision anchors the solution and limits oversmoothing.
     The trainable graph is image-dependent rather than a renamed convolution.
     """
-    def __init__(self, steps: int = 4):
+    def __init__(self, steps: int = 4, neighbors: int = 8):
         super().__init__()
         self.key = nn.Conv2d(64, 12, 1, bias=False)
         self.detail_key = nn.Conv2d(12, 4, 1, bias=False)
@@ -214,6 +215,7 @@ class OpticalAffinityGraphInference(nn.Module):
         self.conductance_raw = nn.Parameter(torch.full((4,), -1.5))
         self.bandwidth_raw = nn.Parameter(torch.zeros(4))
         self.steps = steps
+        self.neighbors = neighbors
 
     def graph(self, decoded: Tensor, raw_descriptor: Tensor
               ) -> tuple[Tensor, tuple[Tensor, ...]]:
@@ -233,7 +235,10 @@ class OpticalAffinityGraphInference(nn.Module):
                 scale = F.softplus(self.conductance_raw[index].float())
                 beta = .1 + F.softplus(self.bandwidth_raw[index].float())
                 length = math.sqrt(offset[0] ** 2 + offset[1] ** 2)
-                weights.append(scale * torch.exp(-beta * distance) / length)
+                weight = scale * torch.exp(-beta * distance) / length
+                # Four-neighbor studies retain allocated diagonal families for
+                # paired initialization, but their conductance is exactly zero.
+                weights.append(weight * 0 if self.neighbors == 4 and index >= 2 else weight)
         return precision, tuple(weights)
 
     def forward(self, unary: Tensor, decoded: Tensor, raw_descriptor: Tensor

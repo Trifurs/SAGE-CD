@@ -30,6 +30,42 @@ LOCAL_RBF_MODEL_NAMES = tuple(LEGACY_MODEL_NAME_MAP)
 RBF_CENTERS = tuple(index / 7 for index in range(8))
 RBF_BANDWIDTH = .15
 LOCAL_BASIS_COUNT = 8
+STUDY_OPTION_DEFAULTS = {
+    'enable_jdr': True, 'enable_oagi': True, 'enable_lrbp': True,
+    'jdr_window': 5, 'graph_steps': 4, 'graph_neighbors': 8,
+    'lrbp_basis_count': 8, 'lrbp_bandwidth': .15,
+}
+
+
+def canonical_study_options(options: dict) -> dict:
+    """Validate explicit study settings and remove baseline-equivalent defaults.
+
+    This bounded interface is only for the declared module-factorial and
+    one-factor sensitivity studies. It cannot modify the frozen baseline.
+    """
+    if not isinstance(options, dict) or set(options) - set(STUDY_OPTION_DEFAULTS):
+        raise ValueError('study_options must contain only declared SAGE-CD study settings')
+    effective = dict(STUDY_OPTION_DEFAULTS, **options)
+    for key in ('enable_jdr', 'enable_oagi', 'enable_lrbp'):
+        if type(effective[key]) is not bool:
+            raise ValueError('study_options.' + key + ' must be boolean')
+    for key, allowed in (
+            ('jdr_window', (3, 5, 7)), ('graph_steps', (0, 1, 2, 4, 8)),
+            ('graph_neighbors', (4, 8)), ('lrbp_basis_count', (4, 8, 12))):
+        if type(effective[key]) is not int or effective[key] not in allowed:
+            raise ValueError('Unsupported study_options.' + key)
+    bandwidth = effective['lrbp_bandwidth']
+    if type(bandwidth) not in (int, float) or bandwidth not in (.1, .15, .25):
+        raise ValueError('Unsupported study_options.lrbp_bandwidth')
+    effective['lrbp_bandwidth'] = float(bandwidth)
+    dependent = {'enable_jdr': ('jdr_window',),
+                 'enable_oagi': ('graph_steps', 'graph_neighbors'),
+                 'enable_lrbp': ('lrbp_basis_count', 'lrbp_bandwidth')}
+    for enabled, settings in dependent.items():
+        if not effective[enabled] and any(effective[key] != STUDY_OPTION_DEFAULTS[key] for key in settings):
+            raise ValueError('Nondefault study settings require the corresponding module: ' + enabled)
+    return {key: effective[key] for key in STUDY_OPTION_DEFAULTS
+            if effective[key] != STUDY_OPTION_DEFAULTS[key]}
 
 
 def _advance_checkpoint_constructor_rng() -> None:
@@ -44,8 +80,9 @@ def _advance_checkpoint_constructor_rng() -> None:
     nn.init.kaiming_uniform_(torch.empty(18, 32, 1, 1), a=math.sqrt(5))
     nn.init.uniform_(torch.empty(18), -1 / math.sqrt(32), 1 / math.sqrt(32))
 
-def local_rbf_prior_basis(offset: Tensor, present: Tensor) -> Tensor:
-    """Return eight pointwise phi_j(P)-phi_j(c) fields, in FP32.
+def local_rbf_prior_basis(offset: Tensor, present: Tensor, basis_count: int = LOCAL_BASIS_COUNT,
+                          bandwidth: float = RBF_BANDWIDTH) -> Tensor:
+    """Return pointwise phi_j(P)-phi_j(c) fields, eight by default, in FP32.
 
     A constant P different from c remains meaningful. No pixel statistics,
     labels or learned prior calibration enter these fields. Missing positions
@@ -57,23 +94,28 @@ def local_rbf_prior_basis(offset: Tensor, present: Tensor) -> Tensor:
         mask = present.bool()
         value = torch.where(mask, offset.float(), torch.zeros_like(offset, dtype=torch.float32))
         center = value.new_tensor(PRIOR_CENTER)
-        centers = value.new_tensor(RBF_CENTERS).view(1, LOCAL_BASIS_COUNT, 1, 1)
+        centers = (RBF_CENTERS if basis_count == LOCAL_BASIS_COUNT else
+                   tuple(index / (basis_count - 1) for index in range(basis_count)))
+        centers = value.new_tensor(centers).view(1, basis_count, 1, 1)
         prior = value + center
-        response = torch.exp(-.5 * ((prior - centers) / RBF_BANDWIDTH).square())
-        anchor = torch.exp(-.5 * ((center - centers) / RBF_BANDWIDTH).square())
+        response = torch.exp(-.5 * ((prior - centers) / bandwidth).square())
+        anchor = torch.exp(-.5 * ((center - centers) / bandwidth).square())
         return (response - anchor) * mask
 
 class LocalRiskBasisPotentials(nn.Module):
-    """One 64->32->48 head routes eight local bases to six bounded potentials.
+    """Route local bases to six bounded potentials; default head is 64->32->48.
 
     The routes are unary, precision and four symmetric edge families. The
-    basis sum is divided by eight, matching the normalized-basis convention
+    basis sum is divided by its count (eight by default), matching the convention
     rather than silently increasing its modulation amplitude.
     """
-    def __init__(self, steps: int = 4):
+    def __init__(self, steps: int = 4, basis_count: int = LOCAL_BASIS_COUNT,
+                 bandwidth: float = RBF_BANDWIDTH):
         super().__init__()
+        self.basis_count = basis_count
+        self.bandwidth = bandwidth
         self.coefficients = nn.Sequential(
-            _Conv(64, 32, 1), nn.Conv2d(32, 6 * LOCAL_BASIS_COUNT, 1),
+            _Conv(64, 32, 1), nn.Conv2d(32, 6 * basis_count, 1),
         )
         # Small optical-conditioned coefficients preserve the frozen model's
         # initial modulation scale.
@@ -88,10 +130,10 @@ class LocalRiskBasisPotentials(nn.Module):
         coefficients = F.interpolate(self.coefficients(decoded), size=unary.shape[-2:],
                                      mode='bilinear', align_corners=False)
         with torch.autocast(device_type=unary.device.type, enabled=False):
-            basis = local_rbf_prior_basis(offset, present)
+            basis = local_rbf_prior_basis(offset, present, self.basis_count, self.bandwidth)
             coefficient = coefficients.float().reshape(
-                unary.shape[0], 6, LOCAL_BASIS_COUNT, *unary.shape[-2:])
-            potential = (coefficient * basis[:, None]).sum(2) / LOCAL_BASIS_COUNT
+                unary.shape[0], 6, self.basis_count, *unary.shape[-2:])
+            potential = (coefficient * basis[:, None]).sum(2) / self.basis_count
         return basis, potential
 
     def forward(self, unary: Tensor, decoded: Tensor, precision: Tensor,

@@ -361,12 +361,15 @@ def make_criterion(config, device):
 
 
 def make_model(config, device):
-    name = canonical_architecture(config['model'])['name']
+    architecture = canonical_architecture(config['model'])
+    name = architecture['name']
     if name.startswith('sage_cd'):
         from models import build_model
+        return build_model(name, in_channels=architecture['in_channels'],
+                           study_options=architecture.get('study_options')).to(device)
     else:
         from compare import build_model
-    return build_model(name, in_channels=int(config['model']['in_channels'])).to(device)
+    return build_model(name, in_channels=architecture['in_channels']).to(device)
 
 
 def source_identity():

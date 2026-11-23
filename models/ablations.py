@@ -9,7 +9,8 @@ import torch
 from torch import Tensor
 from torch.nn import functional as F
 from .components import PRIOR_CENTER, JointDifferenceRepresentation
-from .sage_cd import SAGECD, LocalRiskBasisPotentials, LOCAL_BASIS_COUNT
+from .sage_cd import (SAGECD, LocalRiskBasisPotentials, LOCAL_BASIS_COUNT,
+                     STUDY_OPTION_DEFAULTS, canonical_study_options)
 
 class _TemporalBackboneWithoutCommonRegression(JointDifferenceRepresentation):
     """Ordinary source temporal backbone, with the JDR-exclusive branch absent."""
@@ -135,6 +136,135 @@ class SAGECDDeletion(SAGECD):
         else:
             precision, weights = self.oagi.graph(decoded, descriptor)
             base, correction = self.napm(unary, decoded, precision, weights, offset, present)
+        self.last_prior_diagnostics = dict(self.napm.last_diagnostics)
+        return (base + correction)[..., :original[0], :original[1]]
+
+
+class SAGECDStudy(SAGECD):
+    """Explicit opt-in factorial/sensitivity variants; no new baseline name.
+
+    Construct the frozen baseline first, then apply declared interventions.
+    Shared optical initialization remains paired even when the basis head has
+    a different shape. Graph-dependent LRBP routes are disabled together with
+    OAGI, not reinterpreted as independent mechanisms.
+    """
+    def __init__(self, in_channels: int = 13, study_options=None):
+        compact = canonical_study_options(study_options or {})
+        if not compact:
+            raise ValueError('SAGECDStudy requires nondefault explicit study_options')
+        effective = dict(STUDY_OPTION_DEFAULTS, **compact)
+        super().__init__(in_channels)
+        self.study_options = compact
+        self.effective_study_options = effective
+        for correction in self.jdr.common_regression:
+            correction.window = effective['jdr_window']
+        self.oagi.steps = effective['graph_steps']
+        self.oagi.neighbors = effective['graph_neighbors']
+        basis_count = effective['lrbp_basis_count']
+        if basis_count != LOCAL_BASIS_COUNT:
+            self.napm = LocalRiskBasisPotentials(effective['graph_steps'], basis_count,
+                                               effective['lrbp_bandwidth'])
+        else:
+            self.napm.steps = effective['graph_steps']
+            self.napm.bandwidth = effective['lrbp_bandwidth']
+        prefixes = []
+        if not effective['enable_jdr']:
+            del self.jdr.common_regression
+            self.jdr.__class__ = _TemporalBackboneWithoutCommonRegression
+            prefixes.append('jdr.common_regression.')
+        if not effective['enable_oagi']:
+            del self.oagi
+            self.napm.__class__ = _UnaryOnlyLocalRiskPotentials
+            prefixes.append('oagi.')
+        if not effective['enable_lrbp']:
+            del self.napm
+            prefixes.append('napm.')
+        self.core_modules = tuple(name for name in ('JDR', 'OAGI', 'LRBP')
+                                  if effective['enable_' + name.lower()])
+        self.core_module_names = self.core_modules
+        allocated = sum(parameter.numel() for parameter in self.parameters())
+        inactive = 0
+        inactive_slices = []
+        graph_active = effective['enable_oagi'] and effective['graph_steps'] > 0
+        if effective['enable_oagi']:
+            if not graph_active:
+                graph_count = sum(parameter.numel() for parameter in self.oagi.parameters())
+                inactive += graph_count
+                inactive_slices.append({'module': 'oagi', 'count': graph_count,
+                                        'reason': 'Zero graph updates cannot affect the output'})
+            elif effective['graph_neighbors'] == 4:
+                inactive += 4
+                inactive_slices.extend([
+                    {'name': 'oagi.conductance_raw', 'indices': [2, 3], 'count': 2},
+                    {'name': 'oagi.bandwidth_raw', 'indices': [2, 3], 'count': 2}])
+        routes = []
+        if effective['enable_lrbp']:
+            routes = ['unary']
+            first_inactive = basis_count
+            if graph_active:
+                routes += ['precision', 'horizontal_edge', 'vertical_edge']
+                first_inactive = 4 * basis_count
+                if effective['graph_neighbors'] == 8:
+                    routes += ['diagonal_down_edge', 'diagonal_up_edge']
+                    first_inactive = 6 * basis_count
+            if first_inactive < 6 * basis_count:
+                rows = 6 * basis_count - first_inactive
+                inactive += rows * 33
+                inactive_slices += [
+                    {'name': 'napm.coefficients.1.weight',
+                     'output_rows': [first_inactive, 6 * basis_count], 'count': rows * 32},
+                    {'name': 'napm.coefficients.1.bias',
+                     'output_rows': [first_inactive, 6 * basis_count], 'count': rows}]
+        self.ablation_metadata.update({
+            'name': 'sage_cd', 'display_name': 'SAGE-CD study', 'kind': 'opt_in_study',
+            'legacy_config_aliases': [], 'study_options': compact,
+            'effective_study_options': effective,
+            'core_modules': list(self.core_modules),
+            'deleted_core_modules': [name for name in ('JDR', 'OAGI', 'LRBP') if name not in self.core_modules],
+            'removed_state_prefixes': prefixes, 'active_lrbp_routes': routes,
+            'graph_inference_active': graph_active,
+            'local_basis_count': basis_count,
+            'rbf_centers': [index / (basis_count - 1) for index in range(basis_count)],
+            'rbf_bandwidth': effective['lrbp_bandwidth'],
+            'basis_normalization': 'sum divided by the declared basis count',
+            'allocated_parameter_count': allocated,
+            'structurally_inactive_parameter_count': inactive,
+            'structurally_active_parameter_count': allocated - inactive,
+            'inactive_parameter_slices': inactive_slices,
+            'same_constructor_rng_as_full': basis_count == LOCAL_BASIS_COUNT,
+            'unchanged_original_optical_initialization': True,
+            'limitations': [
+                'Explicit study variant, not the frozen baseline or a legacy checkpoint architecture.',
+                'Deleting JDR removes only its local common-regression branch, retaining the temporal backbone.',
+                'Removing OAGI disables graph-dependent LRBP precision and edge routes.',
+                'Four-neighbor and zero-step settings retain structurally inactive allocated parameters.',
+                'Finite graph updates are not an exact energy solve.',
+                'Relative susceptibility is not a calibrated occurrence probability.',
+            ],
+        })
+
+    def forward(self, x: Tensor) -> Tensor:
+        if self.effective_study_options['enable_oagi'] and self.effective_study_options['enable_lrbp']:
+            return super().forward(x)
+        if x.ndim != 4 or x.shape[1] not in (12, 13):
+            raise ValueError('Expected BCHW with 12 or 13 channels')
+        if min(x.shape[0], *x.shape[-2:]) < 1:
+            raise ValueError('Batch and spatial dimensions must be positive')
+        original = x.shape[-2:]
+        padded = tuple(max(32, ((n + 15) // 16) * 16) for n in original)
+        if padded != original:
+            x = F.pad(x, (0, padded[1] - original[1], 0, padded[0] - original[0]))
+        unary, decoded, descriptor = self.jdr(x[:, :6], x[:, 6:12])
+        if not self.effective_study_options['enable_lrbp']:
+            output = self.oagi(unary, decoded, descriptor)[0] if hasattr(self, 'oagi') else unary
+            self.last_prior_diagnostics = {'prior_residual_abs_mean': output.detach().new_zeros(())}
+            return output[..., :original[0], :original[1]]
+        with torch.autocast(device_type=x.device.type, enabled=False):
+            present = x[:, :12].detach().float().abs().sum(1, keepdim=True) > 0
+            center = x.new_full((), PRIOR_CENTER).float()
+            prior = x[:, 12:13].float() if x.shape[1] == 13 else present.float() * center
+            offset = (prior - center) * present
+        base, correction = self.napm(unary, decoded, offset, present)
         self.last_prior_diagnostics = dict(self.napm.last_diagnostics)
         return (base + correction)[..., :original[0], :original[1]]
 

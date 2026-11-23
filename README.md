@@ -106,6 +106,20 @@ Suite results are stored under `suites/<suite>/runs/<experiment-key>/` within th
 python run_experiments.py --resume outputs/suites/your-suite --background
 ```
 
+## Supplementary campaign
+
+The [supplementary campaign](docs/supplementary_experiments.md) reuses the
+95 existing endpoints, adds 140 five-seed training runs, and schedules spatial
+evidence exports, mechanism diagnostics, input stress tests and resource
+measurements. Preview or launch the campaign using an explicit private
+checkpoint index:
+
+```bash
+python run_supplementary.py --dry-run --existing-index local/experiment_index.json
+python run_supplementary.py --background --existing-index local/experiment_index.json
+python run_supplementary.py --follow
+```
+
 ## Geospatial prediction
 
 Export patch probabilities, binary GeoTIFFs, and event mosaics from the prepared dataset:

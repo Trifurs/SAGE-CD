@@ -56,6 +56,15 @@ def canonical_architecture(architecture):
     if (result.get("name") not in SUPPORTED_ARCHITECTURES or
             type(result.get("in_channels")) is not int or result["in_channels"] not in channels):
         raise ValueError("Checkpoint architecture is outside this final release")
+    if 'study_options' in result:
+        if result['name'] != 'sage_cd':
+            raise ValueError('study_options are supported only for sage_cd')
+        from models.sage_cd import canonical_study_options
+        options = canonical_study_options(result['study_options'])
+        if options:
+            result['study_options'] = options
+        else:
+            result.pop('study_options')
     return result
 
 
