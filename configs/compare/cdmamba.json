@@ -1,5 +1,5 @@
 {
-  "extends": "../default.json",
+  "extends": "../reference.json",
   "model": {
     "name": "cdmamba",
     "in_channels": 13

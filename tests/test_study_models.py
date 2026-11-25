@@ -76,7 +76,7 @@ def test_factorial_single_deletions_match_the_existing_deletions_exactly(module)
 
 
 @pytest.mark.parametrize('key,values', [
-    ('jdr_window',(3,7)), ('graph_steps',(0,1,2,8)), ('graph_neighbors',(4,)),
+    ('jdr_window',(3,7)), ('graph_steps',(0,1,2,3,8)), ('graph_neighbors',(4,)),
     ('lrbp_basis_count',(4,12)), ('lrbp_bandwidth',(.1,.25)),
 ])
 def test_each_nondefault_sensitivity_setting_executes_and_is_canonical(key, values):
@@ -158,7 +158,7 @@ def test_study_checkpoint_roundtrip_keeps_options_and_strict_tensor_identity(tmp
 
 @pytest.mark.parametrize('options', [
     {'unknown':True}, {'enable_jdr':0}, {'jdr_window':2}, {'graph_steps':True},
-    {'graph_steps':3}, {'graph_neighbors':6}, {'lrbp_basis_count':1},
+    {'graph_steps':5}, {'graph_neighbors':6}, {'lrbp_basis_count':1},
     {'lrbp_bandwidth':float('nan')}, {'lrbp_bandwidth':True},
     {'enable_jdr':False,'jdr_window':3}, {'enable_oagi':False,'graph_steps':1},
     {'enable_lrbp':False,'lrbp_basis_count':12},
@@ -197,8 +197,34 @@ def test_actual_mechanism_export_reconstructs_forward_and_neutral_zero_without_m
     for name in ('common','difference','aligned','innovation'):
         assert maps[f'jdr_s1_{name}_channel_mean'].shape==(16,16)
         assert np.all(maps[f'jdr_s1_{name}_channel_rms']>=0)
-    with pytest.raises(ValueError,match='original full'):
-        capture_mechanism(build_model(study_options={'graph_steps':2}).eval(),image(),valid)
+
+
+@pytest.mark.parametrize('steps,neighbors,count',[(1,4,8),(2,8,8),(3,4,4)])
+def test_mechanism_trace_follows_actual_step_count_and_keeps_inactive_diagonals_zero(steps,neighbors,count):
+    import numpy as np
+    from tools.supplement_mechanism import capture_mechanism
+    model=build_model(study_options={'graph_steps':steps,'graph_neighbors':neighbors,
+                                     'lrbp_basis_count':count}).eval()
+    x=image()
+    maps,meta=capture_mechanism(model,x,x[0,:12].abs().sum(0)>0)
+    assert meta['original_forward_exact_parity'] and meta['neutral_correction_exact_zero']
+    assert meta['graph_steps']==steps and meta['graph_neighbors']==neighbors
+    assert [item['step'] for item in meta['optical_trace']]==list(range(steps+1))
+    assert maps[f'lrbp_basis_{count}'].shape==(count,32,32)
+    assert maps[f'lrbp_coefficients_{6*count}'].shape==(6*count,32,32)
+    assert maps[f'base_iterates_0_{steps}'].shape==(steps+1,32,32)
+    assert np.array_equal(maps[f'perturbed_iterates_0_{steps}'][-1],maps['output_logit'])
+    for diagonal in ('diagonal_down_right','diagonal_down_left'):
+        assert np.any(maps[f'graph_weight_{diagonal}'])==(neighbors==8)
+        if neighbors==4:
+            assert not np.any(maps[f'lrbp_edge_shift_{diagonal}'])
+
+
+@pytest.mark.parametrize('options,message',[({'enable_jdr':False},'full'),({'graph_steps':0},'positive')])
+def test_mechanism_export_demands_full_model_and_a_real_graph(options,message):
+    from tools.supplement_mechanism import capture_mechanism
+    with pytest.raises(ValueError,match=message):
+        capture_mechanism(build_model(study_options=options).eval(),image(),torch.ones(32,32,dtype=torch.bool))
 
 
 def test_mechanism_case_selection_is_reference_only_stable_and_distinct():

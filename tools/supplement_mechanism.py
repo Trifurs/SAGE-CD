@@ -18,7 +18,7 @@ from torch.nn import functional as F
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
-from models import SAGECD, PRIOR_CENTER
+from models import SAGECD, SAGECDStudy, PRIOR_CENTER
 from models.components import (EDGE_OFFSETS, edge_endpoints, scatter_endpoints,
                                graph_degree, graph_message, local_common_decomposition)
 from models.sage_cd import local_rbf_prior_basis
@@ -110,6 +110,14 @@ def _trace_statistics(state,unary,precision,weights,valid):
             'residual_linf_valid':float(selected.abs().max().cpu())}
 
 
+def check_model(model):
+    if (type(model) not in (SAGECD, SAGECDStudy) or model.core_modules != SAGECD.core_modules
+            or any(module.training for module in model.modules())):
+        raise ValueError('Mechanism export requires a full SAGE-CD in eval mode')
+    if model.oagi.steps < 1 or model.oagi.steps != model.napm.steps or model.oagi.neighbors not in (4,8):
+        raise ValueError('Mechanism export requires consistent positive graph steps and a 4- or 8-neighbor graph')
+
+
 @torch.inference_mode()
 def capture_mechanism(model,x,valid):
     """Capture the actual forward, reconstruct its recurrence, and verify parity.
@@ -118,11 +126,10 @@ def capture_mechanism(model,x,valid):
     masks or labels are altered. Neutral input verification is a separate
     same-weight intervention, not an independently retrained neutral result.
     """
-    if type(model) is not SAGECD or any(module.training for module in model.modules()):
-        raise ValueError('Mechanism export requires the original full SAGECD in eval mode')
-    if (model.oagi.steps!=4 or model.oagi.neighbors!=8 or model.napm.basis_count!=8
-            or model.napm.bandwidth!=.15):
-        raise ValueError('Mechanism export is restricted to the frozen full-model settings')
+    check_model(model)
+    steps = model.oagi.steps
+    neighbors = model.oagi.neighbors
+    basis_count = model.napm.basis_count
     if (x.ndim!=4 or tuple(x.shape[:2])!=(1,13) or min(x.shape[-2:])<32
             or any(size%16 for size in x.shape[-2:])):
         raise ValueError('Expected one 13-channel full patch on a grid divisible by 16')
@@ -170,8 +177,8 @@ def capture_mechanism(model,x,valid):
     key=F.interpolate(captured['key_coarse'],size=shape,mode='bilinear',align_corners=False)
     key=F.normalize(torch.cat((key,captured['key_detail']),1).float(),dim=1,eps=1e-4)
     coefficients=F.interpolate(captured['coefficients_coarse'],size=shape,mode='bilinear',align_corners=False).float()
-    basis=local_rbf_prior_basis(offset,present)
-    potentials=(coefficients.reshape(1,6,8,*shape)*basis[:,None]).sum(2)/8
+    basis=local_rbf_prior_basis(offset,present,basis_count,model.napm.bandwidth)
+    potentials=(coefficients.reshape(1,6,basis_count,*shape)*basis[:,None]).sum(2)/basis_count
     strength=2*model.napm.unary_strength_raw.float().sigmoid()
     du=strength*potentials[:,:1].tanh()
     da=.5*precision*potentials[:,1:2].tanh()
@@ -184,7 +191,7 @@ def capture_mechanism(model,x,valid):
     shifted_precision=precision+da;shifted_weights=tuple(w+delta for w,delta in zip(weights,dw))
     state,difference=unary.float(),du
     base_iterates=[state];difference_iterates=[difference]
-    for _ in range(4):
+    for _ in range(steps):
         next_state=(precision*unary.float()+graph_message(state,weights))/denominator
         changed_numerator=(da*unary.float()+shifted_precision*du
                            +graph_message(state,dw)+graph_message(difference,shifted_weights))
@@ -205,14 +212,14 @@ def capture_mechanism(model,x,valid):
         'optical_presence_hint':_numpy(present)[0].astype(np.uint8),
         'relative_susceptibility':_numpy(x[:,12:13])[0],
         'graph_normalized_key_16':_numpy(key),'graph_precision':_numpy(precision)[0],
-        'lrbp_basis_8':_numpy(basis),'lrbp_coefficients_48':_numpy(coefficients),
+        f'lrbp_basis_{basis_count}':_numpy(basis),f'lrbp_coefficients_{6*basis_count}':_numpy(coefficients),
         'lrbp_potentials_6':_numpy(potentials),
         'lrbp_unary_shift':_numpy(du)[0],'lrbp_precision_shift':_numpy(da)[0],
         'unary':_numpy(unary)[0],'base':_numpy(state)[0],
         'prior_correction':_numpy(difference)[0],'output_logit':_numpy(actual)[0],
-        'base_iterates_0_4':_numpy(torch.stack(base_iterates,1))[:,0],
-        'prior_difference_iterates_0_4':_numpy(torch.stack(difference_iterates,1))[:,0],
-        'perturbed_iterates_0_4':_numpy(torch.stack(perturbed_iterates,1))[:,0],
+        f'base_iterates_0_{steps}':_numpy(torch.stack(base_iterates,1))[:,0],
+        f'prior_difference_iterates_0_{steps}':_numpy(torch.stack(difference_iterates,1))[:,0],
+        f'perturbed_iterates_0_{steps}':_numpy(torch.stack(perturbed_iterates,1))[:,0],
     })
     for name,weight,delta in zip(EDGE_NAMES,weights,dw):
         maps['graph_weight_'+name]=_numpy(weight)[0]
@@ -237,8 +244,11 @@ def capture_mechanism(model,x,valid):
         'neutral_correction_exact_zero':True,'neutral_optical_base_exact_parity':True,
         'neutral_intervention':'Same weights and optical inputs, P=c0 on the external valid domain and zero outside; not an independently retrained neutral endpoint.',
         'external_valid_pixels':int(valid.sum().cpu()),
+        'graph_steps':steps,'graph_neighbors':neighbors,
         'graph_offsets':{name:list(edge) for name,edge in zip(EDGE_NAMES,EDGE_OFFSETS)},
-        'lrbp_route_order':list(ROUTE_NAMES),'lrbp_coefficient_route_layout':'48 channels reshape as [6 routes,8 bases,H,W]',
+        'active_edge_families':list(EDGE_NAMES[:neighbors//2]),
+        'lrbp_route_order':list(ROUTE_NAMES),'lrbp_basis_count':basis_count,'lrbp_bandwidth':model.napm.bandwidth,
+        'lrbp_coefficient_route_layout':f'{6*basis_count} channels reshape as [6 routes,{basis_count} bases,H,W]',
         'jdr_summary_definitions':{
             'common':'(F_after+F_before)/2, signed learned feature units',
             'difference':'F_after-F_before, signed learned feature units',
@@ -249,7 +259,7 @@ def capture_mechanism(model,x,valid):
         'graph_math_domain':'Original full graph, including all nodes and edges; external valid does not remove or reweight graph edges.',
         'trace_reporting_domain':'Residual norms and energy summaries use only external-valid node locations. Each original edge energy is allocated equally to its endpoints; valid-node allocation is not the energy of a masked graph.',
         'optical_trace':optical_stats,'perturbed_trace':perturbed_stats,
-        'trace_interpretation':'Five actual states (initialization plus four finite updates); no exact-solve, convergence or per-step monotonic-energy claim.',
+        'trace_interpretation':f'{steps+1} actual states (initialization plus {steps} finite updates); no exact-solve, convergence or per-step monotonic-energy claim.',
         'maps':{name:{'shape':list(value.shape),'dtype':str(value.dtype)} for name,value in maps.items()},
     }
     return maps,meta
@@ -267,8 +277,8 @@ def main(argv=None):
     torch.set_num_threads(min(8,torch.get_num_threads()))
     checkpoint=load_checkpoint(args.checkpoint,trust_manifest=args.trust_manifest)
     architecture=canonical_architecture(checkpoint['architecture'])
-    if architecture!={'name':'sage_cd','in_channels':13}:
-        raise ValueError('This exporter is restricted to the original full SAGE-CD architecture')
+    if architecture['name']!='sage_cd' or architecture['in_channels']!=13:
+        raise ValueError('Mechanism export requires the full 13-channel SAGE-CD architecture')
     if (checkpoint.get('incomplete_smoke') or checkpoint.get('selection_run',{}).get('status')!='complete'
             or checkpoint['epoch']!=checkpoint['selection_run'].get('best_epoch')):
         raise ValueError('Use a completed validation-selected best checkpoint')
@@ -280,6 +290,7 @@ def main(argv=None):
     seed_everything(config['training']['seed']);configure_runtime(config,device)
     validate_checkpoint(checkpoint,config)
     model=load_model_weights(make_model(config,device),checkpoint).eval()
+    check_model(model)
     dataset=make_dataset(config,args.split)
     registry=select_cases(dataset)
     indices={row['id']:index for index,row in enumerate(dataset.rows)}
@@ -310,6 +321,7 @@ def main(argv=None):
         report={'schema_version':1,'kind':'actual_full_sage_cd_mechanism_maps','status':'complete',
                 'checkpoint_sha256':checkpoint['_checkpoint_sha256'],
                 'checkpoint_format':checkpoint['_checkpoint_format'],'architecture':architecture,
+                'graph_steps':model.oagi.steps,'graph_neighbors':model.oagi.neighbors,
                 'selected_epoch':checkpoint['epoch'],'seed':config['training']['seed'],'split':args.split,
                 'registry_digest':registry['digest'],'case_count':len(records),'cases':records,
                 'source_sha256':{name:file_sha(PROJECT_ROOT/name) for name in source_files},

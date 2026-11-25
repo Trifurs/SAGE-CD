@@ -34,6 +34,8 @@ Add `--device cpu` to a single-model training, evaluation, or prediction command
 
 **Training data and model weights are not distributed with this Git repository, and no public download URL is currently configured.** Prepare data in the [documented format](data/README.md) before training. Evaluation and prediction require a compatible checkpoint produced by this implementation.
 
+The [standalone data preparation tools](tools/data_preparation/README.md) cover raster alignment, label rasterization, whole-scene susceptibility computation, and aligned patch export.
+
 | Resource | Default location | Environment variable |
 |---|---|---|
 | Prepared dataset | `data/dataset/` | `SAGE_CD_DATA_ROOT` |

@@ -105,7 +105,7 @@ def training_conditions(baseline, existing):
 def build_plan(index, directory, data_root, trust_manifest, device='cuda:0'):
     from utils.checkpoint import canonical_architecture
     directory = Path(directory).resolve()
-    baseline = load_config(PROJECT_ROOT / 'configs/default.json')
+    baseline = load_config(PROJECT_ROOT / 'configs/reference.json')
     baseline['data']['root'] = str(Path(data_root).resolve())
     baseline['output_root'] = str(directory)
     baseline['training']['device'] = device
@@ -240,9 +240,9 @@ def verify_snapshot(state):
 
 
 def task_command(state, task):
-    root = Path(state['source_snapshot'])
     out = Path(state['directory'])
     endpoint = next((r for r in state['endpoints'] if r['key'] == task.get('endpoint')), None)
+    root = Path((endpoint or {}).get('worker_snapshot', state['source_snapshot']))
     prefix = [state['python'], '-u']
     common = ['--checkpoint', endpoint['checkpoint'], '--data-root', state['data_root'],
               '--device', state['device']] if endpoint else []

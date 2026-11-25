@@ -50,7 +50,7 @@ def canonical_study_options(options: dict) -> dict:
         if type(effective[key]) is not bool:
             raise ValueError('study_options.' + key + ' must be boolean')
     for key, allowed in (
-            ('jdr_window', (3, 5, 7)), ('graph_steps', (0, 1, 2, 4, 8)),
+            ('jdr_window', (3, 5, 7)), ('graph_steps', (0, 1, 2, 3, 4, 8)),
             ('graph_neighbors', (4, 8)), ('lrbp_basis_count', (4, 8, 12))):
         if type(effective[key]) is not int or effective[key] not in allowed:
             raise ValueError('Unsupported study_options.' + key)

@@ -37,7 +37,8 @@ def entries(group):
             cfg = json.loads(json.dumps(config))
             cfg['training']['seed'] = seed
             exposure = cfg['data']['susceptibility_exposure']
-            key = f"{category}/{cfg['model']['name']}/{exposure}/seed{seed}"
+            name = path.stem if category == 'ablation' else cfg['model']['name']
+            key = f"{category}/{name}/{exposure}/seed{seed}"
             result.append(dict(key=key, config=cfg, status='pending', source_config=str(path.relative_to(PROJECT_ROOT))))
     return result
 

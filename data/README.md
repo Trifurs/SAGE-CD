@@ -2,6 +2,8 @@
 
 Training data are not included in this repository, and no public download URL is currently configured. The default dataset root is `data/dataset/`. To use another location, set `SAGE_CD_DATA_ROOT` or `data.root` in an experiment configuration.
 
+Use the [standalone data preparation tools](../tools/data_preparation/README.md) to generate aligned patches, split lists and a dataset receipt from full-scene rasters and inventories.
+
 ## Prepared dataset
 
 Training and evaluation on the prepared dataset use the following structure. Relative paths to individual rasters are recorded in `manifest.json`:

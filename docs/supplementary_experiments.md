@@ -1,5 +1,7 @@
 # Supplementary experiments
 
+For dataset preparation, see the [standalone alignment, susceptibility and cropping tools](../tools/data_preparation/README.md).
+
 `run_supplementary.py` creates a frozen, resumable campaign from an explicit
 index of existing validation-selected checkpoints. It reuses completed runs
 and schedules only missing training conditions. Generated configurations,

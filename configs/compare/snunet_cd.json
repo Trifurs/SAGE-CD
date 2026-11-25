@@ -1,5 +1,5 @@
 {
-  "extends": "../default.json",
+  "extends": "../reference.json",
   "model": {
     "name": "snunet_cd",
     "in_channels": 13
