@@ -1,6 +1,6 @@
 # Data format
 
-Training data are not included in this repository, and no public download URL is currently configured. The default dataset root is `data/dataset/`. To use another location, set `SAGE_CD_DATA_ROOT` or `data.root` in an experiment configuration.
+Download the uncropped source scenes and build the prepared dataset before training. The default prepared dataset root is `data/dataset/`. To use another location, set `SAGE_CD_DATA_ROOT` or `data.root` in an experiment configuration. [Dataset download](../README.md#dataset-download)
 
 Use the [standalone data preparation tools](../tools/data_preparation/README.md) to generate aligned patches, split lists and a dataset receipt from full-scene rasters and inventories.
 
