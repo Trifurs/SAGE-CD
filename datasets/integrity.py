@@ -5,9 +5,11 @@ from pathlib import Path
 
 import numpy as np
 
+from tools.data_preparation._raster import (OPTICAL_BANDS, RANDOM_SPLIT_POLICY, REPLAY_SPLIT_POLICY, SPLITS,
+                                            check_disjoint_patches, require_disjoint_scene_grids)
+
 
 ROLES = ('before', 'after', 'susceptibility', 'label', 'valid')
-OPTICAL_BANDS = ('B2', 'B3', 'B4', 'B8', 'B11', 'B12')
 
 
 def dataset_path(root, relative):
@@ -59,18 +61,16 @@ def validate_manifest(manifest):
     return {row['id']: row for row in rows}
 
 
-def audit_split(root, split_dir=None, manifest=None):
-    """Check list coverage and protocol claims against actual membership.
-
-    Spatial overlap means intersecting patch footprints within an event. It is
-    deliberately conservative: invalid pixels do not establish independence.
-    """
+def audit_split(root, split_dir=None, manifest=None, *, require_disjoint_patches=False):
+    """Check membership, and verify scene and patch footprints for strict splits."""
+    if type(require_disjoint_patches) is not bool:
+        raise ValueError('require_disjoint_patches must be a boolean')
     root = Path(root).expanduser().resolve()
     manifest = manifest or json.loads((root / 'manifest.json').read_text(encoding='utf-8'))
     lookup = validate_manifest(manifest)
     directory = Path(split_dir).expanduser().resolve() if split_dir else root / 'splits/joint'
     memberships = {}
-    for role in ('train', 'val', 'test'):
+    for role in SPLITS:
         ids = [x.strip() for x in (directory / f'{role}.txt').read_text(encoding='utf-8').splitlines() if x.strip()]
         if not ids:
             raise ValueError(f'Empty split: {role}')
@@ -90,21 +90,32 @@ def audit_split(root, split_dir=None, manifest=None):
     if observed != expected:
         raise ValueError(f'Split lists do not cover their manifest scope: missing={len(expected-observed)}, extra={len(observed-expected)}')
     events = {s: sorted({lookup[k]['event'] for k in ids}) for s, ids in memberships.items()}
-    overlap = {}
-    crop = manifest['crop_size']
-    for a, b in pairs:
-        count = 0
-        for event in set(events[a]) & set(events[b]):
-            left = np.array([(lookup[k]['row'], lookup[k]['col']) for k in memberships[a] if lookup[k]['event'] == event])
-            right = np.array([(lookup[k]['row'], lookup[k]['col']) for k in memberships[b] if lookup[k]['event'] == event])
-            count += int(np.count_nonzero((np.abs(left[:, None] - right[None, :]) < crop).all(axis=-1)))
-        overlap[f'{a}_{b}'] = count
-    counts = {s: len(ids) for s, ids in memberships.items()}
+    event_independent = all(not (set(events[a]) & set(events[b])) for a, b in pairs)
     protocol_path = directory / 'protocol.json'
     metadata = json.loads(protocol_path.read_text(encoding='utf-8')) if protocol_path.exists() else None
+    checked_policies = (RANDOM_SPLIT_POLICY, REPLAY_SPLIT_POLICY)
+    strict = (require_disjoint_patches or (metadata or {}).get('name') in checked_policies
+              or manifest.get('split_policy') in checked_policies)
+    crop = manifest['crop_size']
+    overlap = {f'{a}_{b}': 0 for a, b in pairs}
+    if strict:
+        summaries = json.loads((root / 'event_summary.json').read_text(encoding='utf-8'))
+        if {row['event'] for row in summaries} != {row['event'] for row in lookup.values()}:
+            raise ValueError('event_summary.json events differ from manifest')
+        require_disjoint_scene_grids(summaries)
+        check_disjoint_patches((row for sample_id, row in lookup.items() if sample_id in observed), crop)
+    else:
+        for a, b in pairs:
+            for event in set(events[a]) & set(events[b]):
+                left = np.array([(lookup[k]['row'], lookup[k]['col']) for k in memberships[a] if lookup[k]['event'] == event])
+                right = np.array([(lookup[k]['row'], lookup[k]['col']) for k in memberships[b] if lookup[k]['event'] == event])
+                overlap[f'{a}_{b}'] += int(np.count_nonzero((np.abs(left[:, None] - right[None, :]) < crop).all(axis=-1)))
+    counts = {s: len(ids) for s, ids in memberships.items()}
     if metadata is not None:
         if 'counts' in metadata and metadata['counts'] != counts:
             raise ValueError('protocol.json counts differ from split lists')
+        if 'events' in metadata and metadata['events'] != events:
+            raise ValueError('protocol.json events differ from split lists')
         event_fields = ('test_event', 'validation_event', 'training_events')
         if any(key in metadata for key in event_fields):
             if not all(key in metadata for key in event_fields):
@@ -116,10 +127,12 @@ def audit_split(root, split_dir=None, manifest=None):
             raise ValueError('protocol.json claims spatial independence despite overlapping patches')
     return dict(directory=str(directory), counts=counts, events=events,
                 complete_manifest_coverage=observed == set(lookup),
-                event_independent=all(not (set(events[a]) & set(events[b])) for a, b in pairs),
+                event_independent=event_independent,
                 spatially_independent=not any(overlap.values()),
                 overlap_patch_pairs=overlap,
-                spatial_check='intersection of patch footprints within each event',
+                disjoint_footprints_verified=strict,
+                spatial_check=('disjoint scene bounds and patch footprints' if strict else
+                               'intersection of patch footprints within each event'),
                 metadata=metadata, memberships=memberships)
 
 

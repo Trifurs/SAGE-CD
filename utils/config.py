@@ -1,17 +1,19 @@
-"""Configuration, reproducibility and valid-pixel binary confusion metrics."""
+"""Configuration loading and reproducibility."""
 import hashlib
 import json
 import os
 from pathlib import Path
 import random
 import tempfile
-import math
 
 import numpy as np
 import torch
 
 from .paths import (PROJECT_ROOT, DEFAULT_DATA_ROOT, DEFAULT_OUTPUT_ROOT,
                     PORTABLE_DATA_ROOT, PORTABLE_OUTPUT_ROOT)
+
+EXPERIMENT_CATALOG = 'experiments.json'
+EXPERIMENT_GROUPS = ('compare', 'ablation', 'prior')
 
 
 def _merge(base, extra):
@@ -21,15 +23,54 @@ def _merge(base, extra):
     return result
 
 
-def _read_config(path, seen):
+def _config_source(path):
+    filename, separator, variant = str(path).partition('#')
     path = Path(path).expanduser().resolve()
-    seen = set(seen)
-    if path in seen:
-        raise ValueError('Circular configuration inheritance')
-    seen.add(path)
+    if path.is_file():
+        return path, None
+    if separator and Path(filename).name == EXPERIMENT_CATALOG:
+        return Path(filename).expanduser().resolve(), variant
+    if path.suffix == '.json' and path.parent.name in EXPERIMENT_GROUPS:
+        catalog = path.parent.parent / EXPERIMENT_CATALOG
+        if catalog.is_file():
+            return catalog, f'{path.parent.name}/{path.stem}'
+    return path, None
+
+
+def _read_json_config(path):
     cfg = json.loads(path.read_text(encoding='utf-8'))
     if not isinstance(cfg, dict):
         raise ValueError(f'Configuration must be a JSON object: {path}')
+    return cfg
+
+
+def experiment_config_paths(directory, group):
+    """Return experiment names and config selectors including local overrides."""
+    directory = Path(directory)
+    paths = {path.stem: path for path in (directory / group).glob('*.json')}
+    catalog = directory / EXPERIMENT_CATALOG
+    if catalog.is_file():
+        for name in _read_json_config(catalog)['variants'][group]:
+            paths.setdefault(name, Path(f'{catalog}#{group}/{name}'))
+    return sorted(paths.items())
+
+
+def _read_config(path, seen):
+    path, variant = _config_source(path)
+    identity = (path, variant)
+    seen = set(seen)
+    if identity in seen:
+        raise ValueError('Circular configuration inheritance')
+    seen.add(identity)
+    cfg = _read_json_config(path)
+    if variant is not None or (path.name == EXPERIMENT_CATALOG and 'variants' in cfg):
+        group, _, name = (variant or '').partition('/')
+        variants = cfg.pop('variants', {})
+        group_entries = variants.get(group) if isinstance(variants, dict) else None
+        entry = group_entries.get(name) if isinstance(group_entries, dict) else None
+        if not isinstance(entry, dict):
+            raise ValueError(f'Unknown experiment {variant!r} in {path}; select #group/name')
+        cfg = _merge(cfg, entry)
     parent = cfg.pop('extends', None)
     if parent:
         if not isinstance(parent, str):

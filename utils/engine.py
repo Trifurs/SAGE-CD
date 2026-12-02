@@ -78,12 +78,13 @@ def split_protocol(config):
     root = Path(config["data"]["root"]).expanduser().resolve()
     configured = config["data"].get("split_dir")
     directory = Path(configured).expanduser().resolve() if configured else root / "splits/joint"
-    protocol_path = directory / "protocol.json"
-    audit = audit_split(root, directory)
+    audit = audit_split(root, directory,
+                        require_disjoint_patches=config['data'].get('require_disjoint_patches', False))
     audit.pop('memberships', None)
-    if protocol_path.exists():
-        receipt = json.loads(protocol_path.read_text(encoding="utf-8"))
-        return {"directory": str(directory), "source": str(protocol_path), "metadata": receipt, **audit}
+    if audit['metadata'] is not None:
+        return {"source": str(directory / "protocol.json"), **audit}
+    if audit['disjoint_footprints_verified']:
+        return {**audit, "name": "nonoverlapping_patch_split"}
     historical = directory == root / "splits/joint" or root / "splits/events" in directory.parents
     if historical:
         return {
@@ -163,6 +164,7 @@ def make_dataset(config, split, augment=False):
         neutral_susceptibility_value=data.get('neutral_susceptibility_value', 0.27659374797433367),
         susceptibility_exposure=data.get('susceptibility_exposure'),
         training_prior_dropout_probability=data.get('training_prior_dropout_probability', 0.0),
+        require_disjoint_patches=data.get('require_disjoint_patches', False),
     )
     dataset.susceptibility_diagnostics = split == 'test' and data.get('susceptibility_control') == 'mask_matched_neutral'
     return dataset
@@ -376,7 +378,8 @@ def source_identity():
     # All math, adapters and entry points are bound to native training resumes.
     files = [p for folder in ('models','datasets','losses','metrics','utils','compare','third_party')
              for p in (PROJECT_ROOT / folder).rglob('*.py')]
-    files += [PROJECT_ROOT / p for p in ('train.py', 'evaluate.py', 'predict.py')]
+    files += [PROJECT_ROOT / p for p in ('train.py', 'evaluate.py', 'predict.py',
+                                        'tools/data_preparation/_raster.py')]
     return {p.relative_to(PROJECT_ROOT).as_posix(): _file_hash(p) for p in sorted(files)}
 
 

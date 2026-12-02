@@ -1,5 +1,7 @@
 """Regression checks for final data, masks, normalization and input controls."""
+from contextlib import redirect_stderr, redirect_stdout
 import hashlib
+from io import StringIO
 import json
 from pathlib import Path
 import tempfile
@@ -9,6 +11,7 @@ from unittest.mock import patch
 import numpy as np
 import rasterio
 from rasterio.transform import Affine
+from rasterio.warp import transform as project_coordinates
 import torch
 
 from datasets.integrity import OPTICAL_BANDS, audit_split, verify_dataset_snapshot
@@ -16,6 +19,10 @@ from datasets import LandslideDataset, normalize_optical
 from datasets.prior_exposure import (TRAIN_NEUTRAL_SUSCEPTIBILITY, expose_prior,
     drop_training_prior, validate_training_prior_dropout_probability)
 from metrics import MosaicAccumulator, susceptibility_strata
+from tools.data_preparation.crop_patches import main as crop_patches
+from utils.config import load_config
+from utils.engine import split_protocol
+from utils.paths import DEFAULT_CONFIG
 
 
 class PriorPermutationTests(unittest.TestCase):
@@ -278,6 +285,143 @@ class DataIntegrityAndNormalizationTests(unittest.TestCase):
         constant = normalize_optical(np.full((6, 2, 2), 27, np.float32), valid)
         self.assertTrue(np.all(constant[:, valid] == .5))
         self.assertTrue(np.all(constant[:, ~valid] == 0))
+
+
+class DatasetPreparationTests(unittest.TestCase):
+    crs = 'EPSG:32632'
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix='landslide_preparation_')
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.scenes = self.root / 'scenes.json'
+        self.write_scenes(((500000, 4800000, self.crs), (501000, 4800000, self.crs),
+                           (502000, 4800000, self.crs)))
+
+    def write_scenes(self, origins):
+        rows = []
+        shape = (10, 11)
+        optical = np.arange(6 * np.prod(shape), dtype=np.uint8).reshape(6, *shape)
+        arrays = {'before': optical, 'after': optical + np.uint8(20),
+                  'label': np.ones((1, *shape), np.uint8),
+                  'susceptibility': np.full((1, *shape), .25, np.float32)}
+        for index, (easting, northing, crs) in enumerate(origins):
+            event = f'event{index}'
+            transform = Affine(10, 0, easting, 0, -10, northing)
+            paths = {role: f'{event}-{role}.tif' for role in arrays}
+            rows.append(dict(event=event, **paths))
+            for role, array in arrays.items():
+                with rasterio.open(self.root / paths[role], 'w', driver='GTiff',
+                                   height=shape[0], width=shape[1], count=len(array),
+                                   dtype=array.dtype, crs=crs, transform=transform) as target:
+                    target.write(array)
+                    target.descriptions = OPTICAL_BANDS if role in ('before', 'after') else (role,)
+        self.scenes.write_text(json.dumps({'scenes': rows}))
+
+    def run_crop(self, output, *options):
+        with redirect_stdout(StringIO()):
+            crop_patches(['--scenes', str(self.scenes), '--output', str(output), *options])
+
+    def test_default_crop_keeps_disjoint_patches_in_every_event_split(self):
+        output = self.root / 'dataset'
+        self.run_crop(output, '--crop-size', '4')
+        audit = audit_split(output, require_disjoint_patches=True)
+        self.assertFalse(audit['event_independent'])
+        self.assertTrue(audit['spatially_independent'])
+        self.assertEqual(audit['counts'], {'train': 6, 'val': 3, 'test': 3})
+        self.assertEqual(set(audit['overlap_patch_pairs'].values()), {0})
+        manifest = json.loads((output / 'manifest.json').read_text())
+        self.assertEqual(manifest['total_samples'], 12)
+        self.assertEqual(manifest['split_policy'], 'event_random_nonoverlapping_grid')
+        self.assertEqual(audit['metadata']['name'], manifest['split_policy'])
+        self.assertEqual(audit['metadata']['events'], audit['events'])
+        events = ['event0', 'event1', 'event2']
+        self.assertEqual(audit['events'], {split: events for split in ('train', 'val', 'test')})
+        for event in events:
+            rows = [row for row in manifest['patches'] if row['event'] == event]
+            self.assertEqual({(row['row'], row['col']) for row in rows},
+                             {(0, 0), (0, 4), (4, 0), (4, 4)})
+            event_audit = audit_split(output, output / 'splits/events' / event, require_disjoint_patches=True)
+            self.assertTrue(event_audit['spatially_independent'])
+            self.assertEqual(event_audit['counts'], {'train': 2, 'val': 1, 'test': 1})
+            for split, ids in event_audit['memberships'].items():
+                self.assertEqual(set(ids), {row['id'] for row in rows if row['split'] == split})
+                self.assertTrue(set(ids).issubset(audit['memberships'][split]))
+        verify_dataset_snapshot(output)
+
+    def test_single_scene_requires_enough_patches_for_all_splits(self):
+        self.write_scenes(((500000, 4800000, self.crs),))
+        output = self.root / 'single-event'
+        self.run_crop(output, '--crop-size', '4')
+        self.assertEqual(audit_split(output)['counts'], {'train': 2, 'val': 1, 'test': 1})
+        config = load_config(DEFAULT_CONFIG)
+        config['data'].update(root=str(output), split_dir=str(output / 'splits/events/event0'))
+        self.assertEqual(split_protocol(config)['name'], 'nonoverlapping_patch_split')
+
+        insufficient = self.root / 'insufficient-patches'
+        with redirect_stderr(StringIO()) as stderr, self.assertRaises(SystemExit) as stopped:
+            self.run_crop(insufficient, '--crop-size', '4', '--stride', '7')
+        self.assertEqual(stopped.exception.code, 2)
+        self.assertIn('At least three eligible patches', stderr.getvalue())
+        self.assertFalse(insufficient.exists())
+
+    def test_build_rejects_overlapping_scenes_in_different_projections(self):
+        adjacent_crs = 'EPSG:32633'
+        (other_easting,), (other_northing,) = project_coordinates(self.crs, adjacent_crs, [500000], [4800000])
+        self.write_scenes(((500000, 4800000, self.crs), (other_easting, other_northing, adjacent_crs),
+                           (502000, 4800000, self.crs)))
+        output = self.root / 'unsafe-dataset'
+        with redirect_stderr(StringIO()) as stderr, self.assertRaises(SystemExit) as stopped:
+            self.run_crop(output, '--crop-size', '4')
+        self.assertEqual(stopped.exception.code, 2)
+        self.assertRegex(stderr.getvalue().lower(), 'overlap|independen|disjoint')
+        self.assertFalse(output.exists())
+
+    def test_default_training_audit_rejects_overlapping_patch_coordinates(self):
+        output = self.root / 'dataset'
+        self.run_crop(output, '--crop-size', '4')
+        config = load_config(DEFAULT_CONFIG)
+        config['data']['root'] = str(output)
+        self.assertTrue(split_protocol(config)['spatially_independent'])
+        (output / 'splits/joint/protocol.json').unlink()
+        manifest_path = output / 'manifest.json'
+        manifest = json.loads(manifest_path.read_text())
+        del manifest['split_policy']
+        rows = [row for row in manifest['patches'] if row['event'] == 'event0']
+        training = next(row for row in rows if row['split'] == 'train')
+        validation = next(row for row in rows if row['split'] == 'val')
+        validation.update(row=training['row'] + 1, col=training['col'])
+        manifest_path.write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, 'overlap'):
+            split_protocol(config)
+        with self.assertRaisesRegex(ValueError, 'overlap'):
+            audit_split(output, output / 'splits/events/event0', require_disjoint_patches=True)
+
+    def test_legacy_overlap_requires_explicit_opt_in(self):
+        selection = self.root / 'selection.json'
+        patches = [dict(id=f'{event}-{split}', event=event, row=row, col=col, split=split)
+                   for event in ('event0', 'event1', 'event2')
+                   for split, row, col in (('train', 0, 0), ('val', 0, 4), ('test', 4, 4))]
+        patches[1]['col'] = 1
+        selection.write_text(json.dumps(dict(complete=True, crop_size=4, patches=patches)))
+        output = self.root / 'replay'
+        with redirect_stderr(StringIO()) as stderr, self.assertRaises(SystemExit) as stopped:
+            self.run_crop(output, '--selection', str(selection))
+        self.assertEqual(stopped.exception.code, 2)
+        self.assertRegex(stderr.getvalue(), 'overlap')
+        self.assertFalse(output.exists())
+        self.run_crop(output, '--selection', str(selection), '--allow-legacy-overlap')
+        audit = audit_split(output)
+        self.assertFalse(audit['event_independent'])
+        self.assertFalse(audit['spatially_independent'])
+        self.assertEqual(audit['overlap_patch_pairs'], {'train_val': 1, 'train_test': 0, 'val_test': 0})
+        self.assertEqual(audit['memberships'], {
+            split: [patch['id'] for patch in patches if patch['split'] == split]
+            for split in ('train', 'val', 'test')})
+        config = load_config(DEFAULT_CONFIG)
+        config['data']['root'] = str(output)
+        with self.assertRaisesRegex(ValueError, 'overlap'):
+            split_protocol(config)
 
 
 if __name__ == '__main__':

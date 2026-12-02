@@ -32,9 +32,9 @@ dataset/
 
 `manifest.json` records sample IDs, events, row/column offsets in the original scene and paths for each raster role. `event_summary.json` describes the event grids. `DATASET_HASHES.json` records the byte counts and SHA256 hashes of core files. Data loading and checkpoint compatibility checks verify file contents, not just filenames.
 
-The paper experiments use six events and 1,294 patches of 256×256 pixels. `splits/joint` contains 903 training, 193 validation and 198 test patches. This directory is used when `data.split_dir` is `null`. Relocating the data must preserve split membership and input semantics. See the [training protocol](../docs/protocol.md) for optical normalization, prior controls and evaluation.
+When `data.split_dir` is `null`, training uses `splits/joint`. New builds store the participating events and split counts in `splits/joint/protocol.json`. Each event contributes patches to training, validation, and test. Its three split lists are available under `splits/events/<event>/`. The default training configuration verifies disjoint scene and patch footprints.
 
-The split randomly assigns highly overlapping patches within events, so spatial pixels are shared across subsets. Patches were also filtered by label proportion. Metrics from this split do not directly establish generalization to independent geographic areas or full-scene false-positive rates under natural background conditions.
+The historical paper experiments used six events and 1,294 patches of 256×256 pixels, with 903 training, 193 validation, and 198 test patches. Random allocation within events shared spatial pixels across subsets. The reported results apply to that historical split and its label-filtered sampling. [Historical training protocol](../docs/protocol.md)
 
 ## Inference on new imagery
 

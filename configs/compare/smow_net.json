@@ -1,8 +1,0 @@
-{
-  "extends": "../reference.json",
-  "model": {
-    "name": "smow_net",
-    "in_channels": 13
-  },
-  "output_dir": "runs/comparison/smow_net/observed/seed42"
-}

@@ -1,6 +1,6 @@
 # Training and evaluation protocol
 
-The main model, published comparison architectures, structural deletions and prior controls use the common settings below. Pretraining and training strategies specific to the original papers are outside this comparison protocol.
+The reported historical experiments used the common settings below for the main model, published comparisons, structural deletions, and prior controls. New default builds still split patches within each event and use a nonoverlapping crop grid. Results under that split measure within-event performance. [Current dataset preparation](../tools/data_preparation/README.md#crop-and-package-aligned-training-inputs)
 
 | Item | Setting |
 |---|---|

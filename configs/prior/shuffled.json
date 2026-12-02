@@ -1,7 +1,0 @@
-{
-  "extends": "../default.json",
-  "data": {
-    "susceptibility_exposure": "shuffled"
-  },
-  "output_dir": "runs/prior/sage_cd/shuffled/seed42"
-}

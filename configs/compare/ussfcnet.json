@@ -1,8 +1,0 @@
-{
-  "extends": "../reference.json",
-  "model": {
-    "name": "ussfcnet",
-    "in_channels": 13
-  },
-  "output_dir": "runs/comparison/ussfcnet/observed/seed42"
-}

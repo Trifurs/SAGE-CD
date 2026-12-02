@@ -1,0 +1,141 @@
+{
+  "extends": "reference.json",
+  "data": {
+    "require_disjoint_patches": true
+  },
+  "variants": {
+    "compare": {
+      "bit": {
+        "model": {
+          "name": "bit"
+        },
+        "output_dir": "runs/comparison/bit/observed/seed42"
+      },
+      "cdmamba": {
+        "model": {
+          "name": "cdmamba"
+        },
+        "output_dir": "runs/comparison/cdmamba/observed/seed42"
+      },
+      "cfnet": {
+        "model": {
+          "name": "cfnet"
+        },
+        "output_dir": "runs/comparison/cfnet/observed/seed42"
+      },
+      "changevit": {
+        "model": {
+          "name": "changevit"
+        },
+        "output_dir": "runs/comparison/changevit/observed/seed42"
+      },
+      "dmlcdnet": {
+        "model": {
+          "name": "dmlcdnet"
+        },
+        "output_dir": "runs/comparison/dmlcdnet/observed/seed42"
+      },
+      "fc_ef": {
+        "model": {
+          "name": "fc_ef"
+        },
+        "output_dir": "runs/comparison/fc_ef/observed/seed42"
+      },
+      "fc_siam_conc": {
+        "model": {
+          "name": "fc_siam_conc"
+        },
+        "output_dir": "runs/comparison/fc_siam_conc/observed/seed42"
+      },
+      "fc_siam_diff": {
+        "model": {
+          "name": "fc_siam_diff"
+        },
+        "output_dir": "runs/comparison/fc_siam_diff/observed/seed42"
+      },
+      "smow_net": {
+        "model": {
+          "name": "smow_net"
+        },
+        "output_dir": "runs/comparison/smow_net/observed/seed42"
+      },
+      "snunet_cd": {
+        "model": {
+          "name": "snunet_cd"
+        },
+        "output_dir": "runs/comparison/snunet_cd/observed/seed42"
+      },
+      "ussfcnet": {
+        "model": {
+          "name": "ussfcnet"
+        },
+        "output_dir": "runs/comparison/ussfcnet/observed/seed42"
+      }
+    },
+    "ablation": {
+      "sage_cd_delete_jdr": {
+        "model": {
+          "name": "sage_cd",
+          "study_options": {
+            "enable_jdr": false,
+            "graph_steps": 1
+          }
+        },
+        "output_dir": "runs/ablation/sage_cd_delete_jdr/observed/seed42"
+      },
+      "sage_cd_delete_lrbp": {
+        "model": {
+          "name": "sage_cd",
+          "study_options": {
+            "enable_lrbp": false,
+            "graph_steps": 1
+          }
+        },
+        "output_dir": "runs/ablation/sage_cd_delete_lrbp/observed/seed42"
+      },
+      "sage_cd_delete_oagi": {
+        "model": {
+          "name": "sage_cd",
+          "study_options": {
+            "enable_oagi": false
+          }
+        },
+        "output_dir": "runs/ablation/sage_cd_delete_oagi/observed/seed42"
+      }
+    },
+    "prior": {
+      "cdmamba_neutral": {
+        "model": {
+          "name": "cdmamba"
+        },
+        "data": {
+          "susceptibility_exposure": "neutral"
+        },
+        "output_dir": "runs/prior/cdmamba/neutral/seed42"
+      },
+      "neutral": {
+        "extends": "default.json",
+        "data": {
+          "susceptibility_exposure": "neutral"
+        },
+        "output_dir": "runs/prior/sage_cd/neutral/seed42"
+      },
+      "shuffled": {
+        "extends": "default.json",
+        "data": {
+          "susceptibility_exposure": "shuffled"
+        },
+        "output_dir": "runs/prior/sage_cd/shuffled/seed42"
+      },
+      "smow_net_neutral": {
+        "model": {
+          "name": "smow_net"
+        },
+        "data": {
+          "susceptibility_exposure": "neutral"
+        },
+        "output_dir": "runs/prior/smow_net/neutral/seed42"
+      }
+    }
+  }
+}

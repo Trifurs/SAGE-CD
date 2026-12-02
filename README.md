@@ -34,7 +34,7 @@ Add `--device cpu` to a single-model training, evaluation, or prediction command
 
 **Training data and model weights are not distributed with this Git repository, and no public download URL is currently configured.** Prepare data in the [documented format](data/README.md) before training. Evaluation and prediction require a compatible checkpoint produced by this implementation.
 
-The [standalone data preparation tools](tools/data_preparation/README.md) cover raster alignment, label rasterization, whole-scene susceptibility computation, and aligned patch export.
+The standalone data preparation tools cover raster alignment, label rasterization, whole-scene susceptibility computation, and nonoverlapping patch export with train, validation, and test splits within each event. [Dataset preparation](tools/data_preparation/README.md)
 
 | Resource | Default location | Environment variable |
 |---|---|---|
@@ -43,7 +43,7 @@ The [standalone data preparation tools](tools/data_preparation/README.md) cover 
 | Default inference checkpoint | `weights/seed42.pt` | `SAGE_CD_CHECKPOINT` |
 | Trusted manifest for legacy checkpoints | `weights/manifest.json` | `SAGE_CD_TRUST_MANIFEST` |
 
-Set these environment variables or create `local/runtime_paths.json`, which is ignored by Git. An example using relative paths is:
+Set these environment variables or create `local/runtime_paths.json`. Use the Git-ignored `local/` directory for machine-specific records, messages, and unpublished drafts. An example using relative paths is:
 
 ```json
 {
@@ -60,7 +60,7 @@ Native checkpoints produced by this implementation can be loaded directly. Legac
 
 ## Training and evaluation
 
-The default configuration is [configs/default.json](configs/default.json). Configure the dataset location before training. This single-run example sets an explicit output directory, which is reused by the subsequent commands:
+The default configuration requires disjoint patch footprints in the prepared dataset. Configure the dataset location before training. This single-run example sets an explicit output directory, which is reused by the subsequent commands. [Default configuration](configs/default.json)
 
 ```bash
 python train.py --config configs/default.json --output-dir outputs/runs/sage_cd/seed42
@@ -86,6 +86,8 @@ Resume checks cover the source implementation, data, training recipe, execution 
 ## Experiment suite
 
 The batch runner uses seeds 42, 123, 2026, 3407, and 777. All conditions share the [training and evaluation protocol](docs/protocol.md).
+
+The experiment catalog contains the comparison, deletion, and prior-control configurations. Select a single recipe with `python train.py --config 'configs/experiments.json#compare/bit'`. The loader also accepts existing `--config` paths such as `configs/compare/bit.json`. [Experiment catalog](configs/experiments.json)
 
 | Group | Training runs | Contents |
 |---|---:|---|

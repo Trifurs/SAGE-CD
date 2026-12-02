@@ -1,5 +1,7 @@
-# Private workspace, checkpoints and unpublished paper drafts
+# Local records, messages, drafts and configuration
 /local/
+
+# Downloaded checkpoints and the legacy draft directory
 /weights/
 /paper_design/
 

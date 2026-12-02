@@ -11,21 +11,23 @@ import sys
 import time
 from uuid import uuid4
 from utils import load_config, save_json, config_hash
+from utils.config import experiment_config_paths
 from utils.paths import PROJECT_ROOT, DEFAULT_OUTPUT_ROOT
 
 SEEDS = (42, 123, 2026, 3407, 777)
 
 
 def entries(group):
+    configs = PROJECT_ROOT / 'configs'
     paths = []
     if group in ('all', 'main'):
-        paths.append(('main', PROJECT_ROOT/'configs/default.json'))
+        paths.append(('main', 'sage_cd', configs / 'default.json'))
     for category, directory in [('comparison','compare'), ('ablation','ablation'), ('prior','prior')]:
         if group in ('all', category):
-            paths += [(category, p) for p in sorted((PROJECT_ROOT/'configs'/directory).glob('*.json'))]
+            paths.extend((category, name, path) for name, path in experiment_config_paths(configs, directory))
     result = []
-    baseline = load_config(PROJECT_ROOT/'configs/default.json')
-    for category, path in paths:
+    baseline = load_config(configs / 'default.json')
+    for category, variant, path in paths:
         config = load_config(path)
         for key in ('data', 'loss', 'training'):
             actual, expected = dict(config[key]), dict(baseline[key])
@@ -37,7 +39,7 @@ def entries(group):
             cfg = json.loads(json.dumps(config))
             cfg['training']['seed'] = seed
             exposure = cfg['data']['susceptibility_exposure']
-            name = path.stem if category == 'ablation' else cfg['model']['name']
+            name = variant if category == 'ablation' else cfg['model']['name']
             key = f"{category}/{name}/{exposure}/seed{seed}"
             result.append(dict(key=key, config=cfg, status='pending', source_config=str(path.relative_to(PROJECT_ROOT))))
     return result

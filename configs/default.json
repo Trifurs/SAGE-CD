@@ -1,52 +1,11 @@
 {
+  "extends": "reference.json",
   "data": {
-    "root": "data/dataset",
-    "split_dir": null,
-    "normalization": "per_patch_minmax",
-    "susceptibility_control": "mask_matched_neutral",
-    "neutral_susceptibility_value": 0.27659374797433367,
-    "susceptibility_exposure": "observed",
-    "training_prior_dropout_probability": 0.25
+    "require_disjoint_patches": true
   },
   "model": {
-    "name": "sage_cd",
-    "in_channels": 13
-  },
-  "training": {
-    "epochs": 400,
-    "batch_size": 8,
-    "num_workers": 8,
-    "lr": 0.0001,
-    "weight_decay": 0.0001,
-    "seed": 42,
-    "device": "cuda:0",
-    "amp": true,
-    "patience": 20,
-    "grad_clip": 1.0,
-    "min_epochs": 50,
-    "min_delta": 0.0001,
-    "amp_dtype": "bfloat16",
-    "scheduler": {
-      "name": "warmup_plateau",
-      "warmup_epochs": 5,
-      "factor": 0.5,
-      "patience": 8,
-      "cooldown": 1,
-      "threshold": 0.0001,
-      "min_lr": 1e-06
-    },
-    "performance": {
-      "tf32": true,
-      "cudnn_benchmark": false,
-      "prefetch_factor": 2,
-      "fused_optimizer": true
+    "study_options": {
+      "graph_steps": 1
     }
-  },
-  "output_root": "outputs",
-  "loss": {
-    "name": "bce",
-    "bce_weight": 1.0,
-    "pos_weight": 1.0
-  },
-  "output_dir": "runs/main/sage_cd/observed/seed42"
+  }
 }

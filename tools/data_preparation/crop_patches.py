@@ -14,11 +14,11 @@ import numpy as np
 import rasterio
 from rasterio.windows import Window
 
-from ._raster import OPTICAL_BANDS as BANDS
+from ._raster import (OPTICAL_BANDS as BANDS, RANDOM_SPLIT_POLICY, REPLAY_SPLIT_POLICY, SPLITS,
+                      check_disjoint_patches, read_grid, require_disjoint_scene_grids)
 
 ROLES = {'before': 'data/before', 'after': 'data/after',
          'susceptibility': 'data/susceptibility', 'label': 'label', 'valid': 'masks/valid'}
-SPLITS = ('train', 'val', 'test')
 PRIOR_NODATA = -9999.0
 
 
@@ -34,14 +34,6 @@ def identifier(value):
     if not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*', value):
         raise ValueError(f'Invalid event or patch identifier: {value!r}')
     return value
-
-
-def full_offsets(length, size, stride):
-    """Anchor full crops to both edges with evenly distributed gaps."""
-    if length < size:
-        return []
-    intervals = math.ceil((length - size) / stride)
-    return np.rint(np.linspace(0, length - size, intervals + 1)).astype(int).tolist()
 
 
 def read_scenes(source):
@@ -147,8 +139,8 @@ class Scene:
         return int(self.label[tile].sum()), int(self.valid[tile].sum())
 
     def candidates(self, size, stride):
-        for i, row in enumerate(full_offsets(self.height, size, stride), 1):
-            for j, col in enumerate(full_offsets(self.width, size, stride), 1):
+        for i, row in enumerate(range(0, self.height - size + 1, stride), 1):
+            for j, col in enumerate(range(0, self.width - size + 1, stride), 1):
                 positive, valid = self.counts(row, col, size)
                 yield dict(id=f'{self.event}_{i}_{j}', event=self.event, row=row, col=col,
                            grid_row=i, grid_col=j, positive_pixels=positive, valid_pixels=valid)
@@ -193,13 +185,15 @@ def filtered_patches(scene, size, stride, minimum_ratio, maximum_background, min
     count = min(quota, len(low_positive))
     choices = np.random.default_rng(seed).choice(len(low_positive), size=count, replace=False) if count else []
     selected = sorted(positives + [low_positive[i] for i in choices], key=lambda patch: patch['id'])
+    if len(selected) < len(SPLITS):
+        raise ValueError(f'At least three eligible patches are required for train, validation and test: {scene.event}')
     sequence = list(range(len(selected)))
     random.Random(split_seed).shuffle(sequence)
-    train_end = int(.7 * len(sequence))
-    val_end = train_end + int(.15 * len(sequence))
-    for role, indices in zip(SPLITS, (sequence[:train_end], sequence[train_end:val_end], sequence[val_end:])):
+    train_end = min(len(sequence) - 2, len(sequence) * 70 // 100)
+    val_end = train_end + max(1, len(sequence) * 15 // 100)
+    for split, indices in zip(SPLITS, (sequence[:train_end], sequence[train_end:val_end], sequence[val_end:])):
         for index in indices:
-            selected[index]['split'] = role
+            selected[index]['split'] = split
     return selected
 
 
@@ -227,17 +221,30 @@ def seal(root):
 
 def build(args):
     scenes = read_scenes(args.scenes.expanduser().resolve())
+    legacy = getattr(args, 'allow_legacy_overlap', False)
+    if legacy and not args.selection:
+        raise ValueError('--allow-legacy-overlap requires --selection')
     if args.selection:
         size, selection = read_selection(args.selection.expanduser(), scenes)
         if args.crop_size is not None and args.crop_size != size:
             raise ValueError('--crop-size differs from the selection manifest')
     else:
         size, selection = args.crop_size if args.crop_size is not None else 256, None
-    if size < 1 or not (selection or 0 < args.stride <= size):
-        raise ValueError('Expected a positive crop size and stride no larger than the crop')
+    stride = size if args.stride is None else args.stride
+    if size < 1 or (selection is None and stride < size):
+        raise ValueError('Expected a positive crop size and stride at least as large as the crop')
     if not (0 <= args.min_landslide_ratio <= 1 and 0 <= args.max_background_ratio < 1
             and 0 < args.minimum_valid_ratio <= 1 and args.seed >= 0):
         raise ValueError('Invalid selection threshold or seed')
+
+    if not legacy:
+        if selection is not None:
+            check_disjoint_patches((patch for patches in selection.values() for patch in patches), size)
+        grids = []
+        for event, (paths, _) in scenes.items():
+            crs, transform, (height, width) = read_grid(paths['before'])
+            grids.append(dict(event=event, height=height, width=width, crs=str(crs), transform=list(transform)[:6]))
+        require_disjoint_scene_grids(grids)
 
     output = args.output.expanduser().resolve()
     if output.exists():
@@ -253,7 +260,7 @@ def build(args):
                 with ExitStack() as stack:
                     scene = Scene(stack, event, paths, code)
                     selected = (selection[event] if selection is not None else
-                                filtered_patches(scene, size, args.stride, args.min_landslide_ratio,
+                                filtered_patches(scene, size, stride, args.min_landslide_ratio,
                                                  args.max_background_ratio, args.minimum_valid_ratio,
                                                  args.seed+index, args.split_seed+index))
                     for patch in selected:
@@ -269,14 +276,23 @@ def build(args):
                                           crs=str(scene.reference.crs), transform=list(scene.reference.transform)[:6],
                                           split_counts=counts, selected_tiles=len(selected)))
                     all_patches.extend(selected)
-        if not all(write_splits(root/'splits'/'joint', all_patches).values()):
+        joint = root/'splits'/'joint'
+        counts = write_splits(joint, all_patches)
+        if not all(counts.values()):
             raise ValueError('The joint train, validation and test splits must each contain a patch')
+        policy = RANDOM_SPLIT_POLICY
+        if selection is not None:
+            policy = 'selection_manifest' if legacy else REPLAY_SPLIT_POLICY
+        if not legacy:
+            events = {split: sorted({patch['event'] for patch in all_patches if patch['split'] == split})
+                      for split in SPLITS}
+            write_json(joint/'protocol.json', dict(name=policy, counts=counts, events=events,
+                                                  spatially_independent=True))
         manifest = dict(complete=True, crop_size=size, bands=list(BANDS), total_samples=len(all_patches),
                         label_codes={'background': 0, 'landslide': 1}, patches=all_patches,
-                        split_policy='selection_manifest' if selection is not None else 'crop_filter_then_event_random_70_15_15',
-                        overlap_between_splits_possible=True)
+                        split_policy=policy, overlap_between_splits_possible=legacy)
         if selection is None:
-            manifest.update(maximum_stride=args.stride, minimum_overlap=size-args.stride,
+            manifest.update(stride=stride, minimum_overlap=0,
                             min_landslide_ratio=args.min_landslide_ratio,
                             max_background_ratio=args.max_background_ratio, minimum_valid_ratio=args.minimum_valid_ratio,
                             seed=args.seed, split_seed=args.split_seed)
@@ -294,8 +310,10 @@ def main(argv=None):
     parser.add_argument('--scenes', required=True, type=Path, help='JSON manifest of aligned source scenes')
     parser.add_argument('--output', required=True, type=Path, help='New dataset directory')
     parser.add_argument('--selection', type=Path, help='Replay IDs, coordinates and split roles from a prepared manifest')
+    parser.add_argument('--allow-legacy-overlap', action='store_true',
+                        help='Replay a historical --selection without enforcing spatial independence')
     parser.add_argument('--crop-size', type=int, help='Patch width/height. Defaults to 256 or the selection crop size')
-    parser.add_argument('--stride', type=int, default=96, help='Maximum distance between patch starts (default: 96)')
+    parser.add_argument('--stride', type=int, help='Fixed patch spacing (defaults to crop size)')
     parser.add_argument('--min-landslide-ratio', type=float, default=.01)
     parser.add_argument('--max-background-ratio', type=float, default=.30)
     parser.add_argument('--minimum-valid-ratio', type=float, default=.90)

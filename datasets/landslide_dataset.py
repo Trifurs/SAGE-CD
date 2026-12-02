@@ -43,7 +43,8 @@ class LandslideDataset(Dataset):
     def __init__(self, root, split='train', split_dir=None, in_channels=13,
                  augment=False, seed=42, normalization='per_patch_minmax',
                  prior_mode='observed', neutral_susceptibility_value=0.27659374797433367,
-                 susceptibility_exposure=None, training_prior_dropout_probability=0.0):
+                 susceptibility_exposure=None, training_prior_dropout_probability=0.0,
+                 require_disjoint_patches=False):
         self.root = Path(root).expanduser().resolve()
         self.split = split
         self.in_channels = int(in_channels)
@@ -99,7 +100,8 @@ class LandslideDataset(Dataset):
         if split == 'full':
             self.rows = list(lookup.values())
         else:
-            self.split_audit = audit_split(self.root, lists, manifest)
+            self.split_audit = audit_split(self.root, lists, manifest,
+                                           require_disjoint_patches=require_disjoint_patches)
             memberships = self.split_audit.pop('memberships')
             self.rows = [lookup[x] for x in memberships[split]]
         self.by_id = {r['id']: r for r in self.rows}

@@ -38,11 +38,17 @@ def test_final_matrix_five_seeds_unique_keys_and_controlled_protocol(group, coun
     baseline = batch.load_config(RELEASE_ROOT / 'configs/default.json')
     assert len(rows) == count
     assert len({row['key'] for row in rows}) == count
+    assert baseline['data']['require_disjoint_patches'] is True
     conditions = {}
     for row in rows:
         config = row['config']
         category, name, exposure, seed_name = row['key'].split('/')
-        assert config['model']['name'] == name
+        if category == 'ablation':
+            deleted = name.removeprefix('sage_cd_delete_')
+            assert config['model']['name'] == 'sage_cd'
+            assert config['model']['study_options'][f'enable_{deleted}'] is False
+        else:
+            assert config['model']['name'] == name
         assert config['model']['in_channels'] == 13
         assert exposure == config['data']['susceptibility_exposure']
         assert seed_name == 'seed' + str(config['training']['seed'])
@@ -75,14 +81,24 @@ def test_entries_return_independent_configs_across_seeds():
     assert batch.entries('main')[0]['config']['training']['seed'] == 42
 
 
+def test_catalog_and_original_config_references_resolve_the_same_variant():
+    configs = RELEASE_ROOT / 'configs'
+    catalog = read_json(configs / 'experiments.json')
+    for group, variants in catalog['variants'].items():
+        for name in variants:
+            selected = batch.load_config(f'{configs}/experiments.json#{group}/{name}')
+            assert selected == batch.load_config(configs / group / f'{name}.json')
+
+
 @pytest.mark.parametrize('block', ['data', 'loss', 'training'])
 @pytest.mark.parametrize('group,folder', [('comparison', 'compare'), ('prior', 'prior')])
 def test_uncontrolled_config_changes_are_rejected(tmp_path, monkeypatch, block, group, folder):
     project = tmp_path / 'project'
     shutil.copytree(RELEASE_ROOT / 'configs', project / 'configs')
-    target = next((project / 'configs' / folder).glob('*.json'))
+    target = project / 'configs' / 'experiments.json'
     config = read_json(target)
-    config.setdefault(block, {})['unexpected_protocol_difference'] = True
+    variant = next(iter(config['variants'][folder].values()))
+    variant.setdefault(block, {})['unexpected_protocol_difference'] = True
     target.write_text(json.dumps(config))
     monkeypatch.setattr(batch, 'PROJECT_ROOT', project)
     with pytest.raises(ValueError, match='Uncontrolled ' + block):
